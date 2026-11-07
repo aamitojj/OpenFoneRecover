@@ -1,0 +1,7 @@
+wine: created the configuration directory '/workspace/openfonerecover-v02-build/wine-prefix'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys, sqlite3; print(sys.version); import PySide6.QtCore, PySide6.QtWidgets; print('Qt import succeeded under Wine')
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ImportError: DLL load failed while importing QtCore: Module not found.
+3.14.10 (tags/v3.14.10:b703b2c, Oct 25 2026, 17:36:52) [MSC v.1944 64 bit (AMD64)]

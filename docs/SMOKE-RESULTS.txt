@@ -1,0 +1,109 @@
+Linux CLI smoke; CPython 3.13.5
+
+$ python -m openfonerecover --help
+usage: __main__.py [-h] [--version]
+                   {inspect,list,export,devices,capabilities,gui,fixture} ...
+
+Read-only iOS backup inspection. No unlocking or device restore.
+
+positional arguments:
+  {inspect,list,export,devices,capabilities,gui,fixture}
+    fixture             Generate clearly synthetic test data in a NEW
+                        directory
+
+options:
+  -h, --help            show this help message and exit
+  --version             show program's version number and exit
+exit: 0
+
+$ python -m openfonerecover --version
+0.1.0
+exit: 0
+
+$ python -m openfonerecover capabilities
+{
+  "unencrypted_backup_inventory_export": "implemented; completed Manifest.db backups only",
+  "device_discovery": "implemented adapter; requires external idevice_id; no hardware validation",
+  "desktop_ui": "optional PySide6 inventory/export interface; not GUI-tested here",
+  "category_previews": "planned; no contacts/messages/media parser yet",
+  "encrypted_backup_with_supplied_password": "planned; explicitly rejected in v0.1",
+  "authorized_backup_acquisition": "planned; device unlocked/trusted and service availability required",
+  "diagnostics": "planned interface only",
+  "signed_firmware_repair": "planned separate design; restore may erase; no active command",
+  "icloud": "not implemented; only future legitimately supported owner-authorized paths",
+  "raw_deleted_data": "unsupported; inventory is not raw flash recovery",
+  "passcode_bypass": "unsupported; use official Apple recovery, often erases data",
+  "activation_lock_bypass": "unsupported; Apple Account/prior owner/Apple proof-of-purchase route",
+  "carrier_bypass": "unsupported; request unlock from carrier",
+  "already_activated_offline_use": "device/app-dependent; no bypass needed for available local functions",
+  "unactivated_offline_use": "unsupported; no universal offline activation claim"
+}
+exit: 0
+
+$ python -m openfonerecover devices
+{
+  "status": "missing_dependency",
+  "devices": [],
+  "detail": "Optional libimobiledevice idevice_id not installed/on PATH"
+}
+exit: 0
+
+$ python -m openfonerecover gui
+Error: Optional GUI unavailable. Install with: pip install ".[gui]"
+exit: 2
+
+$ python -m openfonerecover fixture /tmp/ofr-smoke-it1ls9ei/synthetic-backup
+{
+  "synthetic": true,
+  "ids": [
+    "62972a93368430f0467f6d8cdd5e2f6ac2c443f5",
+    "1c24418d18bfcc8fe36907e1384bcd103a950f4b"
+  ]
+}
+exit: 0
+
+$ python -m openfonerecover inspect /tmp/ofr-smoke-it1ls9ei/synthetic-backup
+{
+  "encrypted": false,
+  "device_name": "SYNTHETIC-NOT-A-DEVICE",
+  "product_type": "Synthetic1,1",
+  "ios_version": "fixture-only",
+  "snapshot_state": "finished",
+  "records": 2,
+  "notice": "Backup file inventory only; not deleted-data recovery. Names may be personal."
+}
+exit: 0
+
+$ python -m openfonerecover list /tmp/ofr-smoke-it1ls9ei/synthetic-backup --search note
+[
+  {
+    "file_id": "62972a93368430f0467f6d8cdd5e2f6ac2c443f5",
+    "domain": "HomeDomain",
+    "relative_path": "Documents/synthetic-note.txt",
+    "flags": 1
+  }
+]
+exit: 0
+
+$ python -m openfonerecover export /tmp/ofr-smoke-it1ls9ei/synthetic-backup --id 62972a93368430f0467f6d8cdd5e2f6ac2c443f5 --output /tmp/ofr-smoke-it1ls9ei/export
+[
+  {
+    "file_id": "62972a93368430f0467f6d8cdd5e2f6ac2c443f5",
+    "domain": "HomeDomain",
+    "relative_path": "Documents/synthetic-note.txt",
+    "flags": 1,
+    "output": "62972a93368430f0467f6d8cdd5e2f6ac2c443f5.bin",
+    "sha256": "b36e65d6d51149b39555e79d7735624a0cc03e4f135d68721170a806493775d0",
+    "bytes": 42
+  }
+]
+exit: 0
+
+$ python -m openfonerecover export /tmp/ofr-smoke-it1ls9ei/synthetic-backup --id 62972a93368430f0467f6d8cdd5e2f6ac2c443f5 --output /tmp/ofr-smoke-it1ls9ei/export
+Error: Export directory already exists; choose a NEW directory
+exit: 2
+
+Source content unchanged: True
+Export bytes/hash/receipt verified: True
+
+All CLI smoke assertions passed.

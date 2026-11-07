@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+synthetic-backup/
+new-export/
+
+.git/
+build-ci/
+dist/
+artifacts/
+*.spec

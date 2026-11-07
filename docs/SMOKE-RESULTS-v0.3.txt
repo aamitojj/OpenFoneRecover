@@ -1,0 +1,7 @@
+Linux CPython CLI/core v0.3 smoke; synthetic inputs only, no device calls
+['plan'] exit 0 status authorization_unconfirmed risk unknown
+['plan', '--condition', 'passcode_disabled', '--owner', 'yes', '--backup', 'no'] exit 0 status conditional_manual_guidance risk erasing_reset
+['plan', '--condition', 'sim_pin_puk', '--owner', 'yes'] exit 0 status conditional_manual_guidance risk permanent_sim_lock_if_guessed
+Existing safe backup inventory/export preserved: PASS
+Synthetic read-only query parser: mode=dfu, lock=unknown, ios=unknown; PASS
+No real USB/native command, compiler or network access used by this smoke.

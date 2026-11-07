@@ -1,0 +1,593 @@
+{
+  "native_count": 43,
+  "external_imports": [
+    "advapi32.dll",
+    "api-ms-win-core-path-l1-1-0.dll",
+    "api-ms-win-core-synch-l1-2-0.dll",
+    "api-ms-win-core-winrt-l1-1-0.dll",
+    "api-ms-win-core-winrt-string-l1-1-0.dll",
+    "api-ms-win-crt-conio-l1-1-0.dll",
+    "api-ms-win-crt-convert-l1-1-0.dll",
+    "api-ms-win-crt-environment-l1-1-0.dll",
+    "api-ms-win-crt-filesystem-l1-1-0.dll",
+    "api-ms-win-crt-heap-l1-1-0.dll",
+    "api-ms-win-crt-locale-l1-1-0.dll",
+    "api-ms-win-crt-math-l1-1-0.dll",
+    "api-ms-win-crt-private-l1-1-0.dll",
+    "api-ms-win-crt-process-l1-1-0.dll",
+    "api-ms-win-crt-runtime-l1-1-0.dll",
+    "api-ms-win-crt-stdio-l1-1-0.dll",
+    "api-ms-win-crt-string-l1-1-0.dll",
+    "api-ms-win-crt-time-l1-1-0.dll",
+    "api-ms-win-crt-utility-l1-1-0.dll",
+    "api-ms-win-shcore-scaling-l1-1-1.dll",
+    "authz.dll",
+    "bcrypt.dll",
+    "comdlg32.dll",
+    "crypt32.dll",
+    "d3d11.dll",
+    "d3d12.dll",
+    "d3d9.dll",
+    "dwmapi.dll",
+    "dwrite.dll",
+    "dxgi.dll",
+    "gdi32.dll",
+    "icuuc.dll",
+    "imm32.dll",
+    "iphlpapi.dll",
+    "kernel32.dll",
+    "mpr.dll",
+    "msvcp140.dll",
+    "msvcp140_1.dll",
+    "msvcp140_2.dll",
+    "netapi32.dll",
+    "ntdll.dll",
+    "ole32.dll",
+    "oleaut32.dll",
+    "propsys.dll",
+    "rpcrt4.dll",
+    "setupapi.dll",
+    "shell32.dll",
+    "shlwapi.dll",
+    "uiautomationcore.dll",
+    "user32.dll",
+    "userenv.dll",
+    "uxtheme.dll",
+    "version.dll",
+    "winmm.dll",
+    "ws2_32.dll",
+    "wtsapi32.dll"
+  ],
+  "files": [
+    {
+      "file": "vcruntime140.dll",
+      "machine": "AMD64",
+      "external_imports": [
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "kernel32.dll"
+      ]
+    },
+    {
+      "file": "libffi-8.dll",
+      "machine": "AMD64",
+      "external_imports": [
+        "kernel32.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll"
+      ]
+    },
+    {
+      "file": "_bz2.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "kernel32.dll"
+      ]
+    },
+    {
+      "file": "_ctypes.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "ole32.dll",
+        "oleaut32.dll",
+        "kernel32.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll"
+      ]
+    },
+    {
+      "file": "_hashlib.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "kernel32.dll"
+      ]
+    },
+    {
+      "file": "_remote_debugging.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "kernel32.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll"
+      ]
+    },
+    {
+      "file": "libcrypto-3.dll",
+      "machine": "AMD64",
+      "external_imports": [
+        "ws2_32.dll",
+        "advapi32.dll",
+        "crypt32.dll",
+        "user32.dll",
+        "kernel32.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll"
+      ]
+    },
+    {
+      "file": "_zstd.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "kernel32.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll"
+      ]
+    },
+    {
+      "file": "_uuid.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "rpcrt4.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "kernel32.dll"
+      ]
+    },
+    {
+      "file": "python3.dll",
+      "machine": "AMD64",
+      "external_imports": []
+    },
+    {
+      "file": "unicodedata.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "kernel32.dll"
+      ]
+    },
+    {
+      "file": "python.exe",
+      "machine": "AMD64",
+      "external_imports": [
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "kernel32.dll"
+      ]
+    },
+    {
+      "file": "_sqlite3.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "kernel32.dll"
+      ]
+    },
+    {
+      "file": "_socket.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "ws2_32.dll",
+        "iphlpapi.dll",
+        "rpcrt4.dll",
+        "kernel32.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll"
+      ]
+    },
+    {
+      "file": "_elementtree.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "kernel32.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll"
+      ]
+    },
+    {
+      "file": "pythonw.exe",
+      "machine": "AMD64",
+      "external_imports": [
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "kernel32.dll"
+      ]
+    },
+    {
+      "file": "_overlapped.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "ws2_32.dll",
+        "kernel32.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll"
+      ]
+    },
+    {
+      "file": "winsound.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "winmm.dll",
+        "kernel32.dll",
+        "user32.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll"
+      ]
+    },
+    {
+      "file": "_multiprocessing.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "ws2_32.dll",
+        "kernel32.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll"
+      ]
+    },
+    {
+      "file": "_lzma.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "kernel32.dll"
+      ]
+    },
+    {
+      "file": "python314.dll",
+      "machine": "AMD64",
+      "external_imports": [
+        "version.dll",
+        "ws2_32.dll",
+        "api-ms-win-core-path-l1-1-0.dll",
+        "bcrypt.dll",
+        "advapi32.dll",
+        "kernel32.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-process-l1-1-0.dll",
+        "api-ms-win-crt-conio-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll"
+      ]
+    },
+    {
+      "file": "_zoneinfo.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "kernel32.dll"
+      ]
+    },
+    {
+      "file": "pyexpat.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "kernel32.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll"
+      ]
+    },
+    {
+      "file": "libtommath.dll",
+      "machine": "AMD64",
+      "external_imports": [
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-private-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "advapi32.dll",
+        "kernel32.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll"
+      ]
+    },
+    {
+      "file": "_ssl.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "ws2_32.dll",
+        "crypt32.dll",
+        "kernel32.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll"
+      ]
+    },
+    {
+      "file": "libssl-3.dll",
+      "machine": "AMD64",
+      "external_imports": [
+        "ws2_32.dll",
+        "kernel32.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll"
+      ]
+    },
+    {
+      "file": "sqlite3.dll",
+      "machine": "AMD64",
+      "external_imports": [
+        "kernel32.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll"
+      ]
+    },
+    {
+      "file": "select.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "ws2_32.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "kernel32.dll"
+      ]
+    },
+    {
+      "file": "vcruntime140_1.dll",
+      "machine": "AMD64",
+      "external_imports": [
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "kernel32.dll"
+      ]
+    },
+    {
+      "file": "_asyncio.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "kernel32.dll"
+      ]
+    },
+    {
+      "file": "_wmi.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "propsys.dll",
+        "oleaut32.dll",
+        "kernel32.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll"
+      ]
+    },
+    {
+      "file": "_queue.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "kernel32.dll"
+      ]
+    },
+    {
+      "file": "_decimal.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "kernel32.dll"
+      ]
+    },
+    {
+      "file": "shiboken6/Shiboken.pyd",
+      "machine": "AMD64",
+      "external_imports": [
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "kernel32.dll"
+      ]
+    },
+    {
+      "file": "shiboken6/shiboken6.abi3.dll",
+      "machine": "AMD64",
+      "external_imports": [
+        "kernel32.dll",
+        "msvcp140.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll"
+      ]
+    },
+    {
+      "file": "PySide6/QtGui.pyd",
+      "machine": "AMD64",
+      "external_imports": []
+    },
+    {
+      "file": "PySide6/QtWidgets.pyd",
+      "machine": "AMD64",
+      "external_imports": []
+    },
+    {
+      "file": "PySide6/pyside6.abi3.dll",
+      "machine": "AMD64",
+      "external_imports": [
+        "msvcp140.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "kernel32.dll"
+      ]
+    },
+    {
+      "file": "PySide6/QtCore.pyd",
+      "machine": "AMD64",
+      "external_imports": []
+    },
+    {
+      "file": "PySide6/Qt6Gui.dll",
+      "machine": "AMD64",
+      "external_imports": [
+        "d3d11.dll",
+        "dxgi.dll",
+        "d3d12.dll",
+        "gdi32.dll",
+        "ole32.dll",
+        "shell32.dll",
+        "user32.dll",
+        "uxtheme.dll",
+        "dwrite.dll",
+        "kernel32.dll",
+        "msvcp140.dll",
+        "msvcp140_1.dll",
+        "msvcp140_2.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll"
+      ]
+    },
+    {
+      "file": "PySide6/Qt6Widgets.dll",
+      "machine": "AMD64",
+      "external_imports": [
+        "dwmapi.dll",
+        "uxtheme.dll",
+        "kernel32.dll",
+        "user32.dll",
+        "gdi32.dll",
+        "msvcp140.dll",
+        "msvcp140_1.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll"
+      ]
+    },
+    {
+      "file": "PySide6/Qt6Core.dll",
+      "machine": "AMD64",
+      "external_imports": [
+        "api-ms-win-core-synch-l1-2-0.dll",
+        "mpr.dll",
+        "userenv.dll",
+        "advapi32.dll",
+        "authz.dll",
+        "kernel32.dll",
+        "netapi32.dll",
+        "ntdll.dll",
+        "ole32.dll",
+        "shell32.dll",
+        "user32.dll",
+        "version.dll",
+        "winmm.dll",
+        "ws2_32.dll",
+        "icuuc.dll",
+        "msvcp140.dll",
+        "msvcp140_1.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "oleaut32.dll"
+      ]
+    },
+    {
+      "file": "PySide6/plugins/platforms/qwindows.dll",
+      "machine": "AMD64",
+      "external_imports": [
+        "advapi32.dll",
+        "dwmapi.dll",
+        "gdi32.dll",
+        "imm32.dll",
+        "ole32.dll",
+        "oleaut32.dll",
+        "setupapi.dll",
+        "shell32.dll",
+        "shlwapi.dll",
+        "user32.dll",
+        "winmm.dll",
+        "wtsapi32.dll",
+        "api-ms-win-shcore-scaling-l1-1-1.dll",
+        "comdlg32.dll",
+        "d3d9.dll",
+        "api-ms-win-core-winrt-string-l1-1-0.dll",
+        "api-ms-win-core-winrt-l1-1-0.dll",
+        "uiautomationcore.dll",
+        "kernel32.dll",
+        "msvcp140.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll"
+      ]
+    }
+  ]
+}

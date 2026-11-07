@@ -1,0 +1,35 @@
+test_active_sqlite_sidecars_rejected (test_backup.BackupTests.test_active_sqlite_sidecars_rejected) ... ok
+test_bad_or_missing_manifest (test_backup.BackupTests.test_bad_or_missing_manifest) ... ok
+test_cli_error_code (test_backup.BackupTests.test_cli_error_code) ... Error: Backup directory does not exist
+ok
+test_corrupt_database (test_backup.BackupTests.test_corrupt_database) ... ok
+test_corrupt_xml_plist (test_backup.BackupTests.test_corrupt_xml_plist) ... ok
+test_database_opened_read_only (test_backup.BackupTests.test_database_opened_read_only) ... ok
+test_directory_record_not_exported (test_backup.BackupTests.test_directory_record_not_exported) ... ok
+test_discovery_missing_dependency (test_backup.BackupTests.test_discovery_missing_dependency) ... ok
+test_discovery_no_device_and_error (test_backup.BackupTests.test_discovery_no_device_and_error) ... ok
+test_domain_traversal (test_backup.BackupTests.test_domain_traversal) ... ok
+test_empty_duplicate_unknown_selection (test_backup.BackupTests.test_empty_duplicate_unknown_selection) ... ok
+test_encrypted_rejected_before_database (test_backup.BackupTests.test_encrypted_rejected_before_database) ... ok
+test_existing_destination_never_overwritten (test_backup.BackupTests.test_existing_destination_never_overwritten) ... ok
+test_export_read_only_and_receipt (test_backup.BackupTests.test_export_read_only_and_receipt) ... ok
+test_fixture_deterministic_and_no_overwrite (test_backup.BackupTests.test_fixture_deterministic_and_no_overwrite) ... ok
+test_flat_payload_supported (test_backup.BackupTests.test_flat_payload_supported) ... ok
+test_inspection_and_literal_filter (test_backup.BackupTests.test_inspection_and_literal_filter) ... ok
+test_invalid_file_id (test_backup.BackupTests.test_invalid_file_id) ... ok
+test_missing_backup (test_backup.BackupTests.test_missing_backup) ... ok
+test_missing_database (test_backup.BackupTests.test_missing_database) ... ok
+test_missing_payload_preflight (test_backup.BackupTests.test_missing_payload_preflight) ... ok
+test_missing_schema (test_backup.BackupTests.test_missing_schema) ... ok
+test_source_destination_overlap (test_backup.BackupTests.test_source_destination_overlap) ... ok
+test_symlink_backup_and_destination_ancestor (test_backup.BackupTests.test_symlink_backup_and_destination_ancestor) ... ok
+test_symlink_manifest (test_backup.BackupTests.test_symlink_manifest) ... ok
+test_symlink_payload (test_backup.BackupTests.test_symlink_payload) ... ok
+test_symlink_shard_directory (test_backup.BackupTests.test_symlink_shard_directory) ... ok
+test_traversal_and_nonportable_filenames (test_backup.BackupTests.test_traversal_and_nonportable_filenames) ... ok
+test_unsupported_flags (test_backup.BackupTests.test_unsupported_flags) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.109s
+
+OK

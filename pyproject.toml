@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openfonerecover"
+version = "0.5.0"
+description = "Read-only iOS backup export and local firmware Device Recovery preflight"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+dependencies = []
+
+[project.optional-dependencies]
+gui = ["PySide6-Essentials==6.10.3", "shiboken6==6.10.3"]
+
+[project.scripts]
+openfonerecover = "openfonerecover.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["openfonerecover*"]

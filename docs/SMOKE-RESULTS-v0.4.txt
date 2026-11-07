@@ -1,0 +1,7 @@
+v0.4 Linux CLI/GUI smoke — SYNTHETIC metadata only; no device or real IPSW; no backend/restore/network calls
+firmware-inspect: PASS, exit 0
+recovery-prepare: PASS, exit 0
+recovery-prepare: PASS, exit 0 (erase preference only, no action)
+recovery-execute: PASS, exit 2
+Prepared file reread/rehash binding check: PASS; no execution authorization
+Actual Qt offscreen Device Recovery render/worker: PASS (manual inputs remain INCOMPLETE)
