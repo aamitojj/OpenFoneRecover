@@ -23,10 +23,10 @@ SOURCES = (
     'https://github.com/libimobiledevice/idevicerestore/blob/ae8cfb4aa919000b283a0fe7db96b1a321a010d3/src/idevicerestore.c',
 )
 EXECUTION_BLOCKERS = (
-    'Execution is disabled in this release: no validated device-bound restore transaction or online Apple authorization integration.',
-    'Keep My Data is a preference, not a guarantee. Upstream default update can select an erase identity; no automatic fallback is allowed here.',
-    'An exact variant option exists upstream, but its presence alone is not a data-preservation guarantee or validated installed-backend contract.',
-    'Erase Device is NOT consent. A future executor must require separate explicit irreversible-loss/no-backup confirmation naming the freshly verified device and firmware.',
+    'Local preflight is NOT execution authorization. v0.6 has a separate optional experimental signed ERASE adapter with fresh device/file/tool binding and typed irreversible-loss confirmation.',
+    'Keep My Data execution remains disabled: no validated non-erasing update contract, never automatic update-to-erase fallback.',
+    'Erase Device preference is NOT consent. Current trusted idevicerestore/irecovery, complete observed ECID/board/chip identity, compatible official firmware and Apple authorization are prerequisites.',
+    'No physical restore tested; Activation Lock may remain; no guarantee of repair or protected-data recovery.',
 )
 
 class FirmwareError(ValueError):
@@ -340,7 +340,7 @@ class PreparedRecovery:
     execution: str = 'BLOCKED'
     signing: str = 'UNKNOWN'
     lock_status: str = 'UNKNOWN'
-    consent: str = 'NOT REQUESTED: preference is not authorization; no execution exists in this release'
+    consent: str = 'NOT REQUESTED: preference is not authorization; use a separate experimental execution session'
     def summary(self):
         result = asdict(self)
         result['target'].pop('identifier')
@@ -393,7 +393,7 @@ def prepare_recovery(report, target=None, preference='keep', backup='unknown'):
         reasons.append('Requested firmware appears older than reported installed iOS: downgrade/data-loss risk; no downgrade authorization inferred.')
     reasons += ['Apple signing/authorization and firmware authenticity remain UNKNOWN.',
                 'Activation Lock, carrier, SIM and MDM status are not inferred or removed.',
-                'Keep My Data is not a preservation guarantee; Erase Device destroys data if later executed externally.',
+                'Keep My Data is not a preservation guarantee; Erase Device destroys data if separately confirmed and executed.',
                 'Backup status: ' + backup + '; protected-data accessibility is UNKNOWN.']
     if backup != 'yes': reasons.append('STOP before any erasing operation: no usable backup is confirmed; loss may be irreversible.')
     return PreparedRecovery(report, target, preference, backup, state, selected, tuple(reasons))
@@ -407,4 +407,4 @@ def validate_prepared(plan, cancel=None, progress=None):
             'notice':'Device identity freshness is not validated; this check never grants execution authorization'}
 
 def execute_recovery(*args, **kwargs):
-    raise FirmwareError('BLOCKED: ' + ' '.join(EXECUTION_BLOCKERS))
+    raise FirmwareError('BLOCKED: unbound legacy execution entry. Use an explicitly confirmed restore session. ' + ' '.join(EXECUTION_BLOCKERS))

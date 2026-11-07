@@ -143,7 +143,7 @@ class MainWindow(QMainWindow):
         self._kind = ""
         self._close_requested = False
         self.backup = None
-        self.setWindowTitle(f"OpenFoneRecover {__version__} — read-only iOS utilities")
+        self.setWindowTitle(f"OpenFoneRecover {__version__} — iOS utilities / experimental ERASE")
         self.resize(1220, 790)
         self.setStyleSheet(STYLE)
         root = QWidget()
@@ -170,7 +170,7 @@ class MainWindow(QMainWindow):
         self.tabs.insertTab(0, self.no_backup_view, "No Backup Recovery")
         self.tabs.setCurrentIndex(0)
         bottom = QHBoxLayout()
-        self.status = QLabel("Ready — no device changes are performed")
+        self.status = QLabel("Ready — read-only by default; experimental ERASE requires separate confirmation")
         self.status.setTextFormat(Qt.TextFormat.PlainText)
         self.status.setWordWrap(True)
         bottom.addWidget(self.status, 1)
@@ -304,13 +304,14 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(page, "Capabilities & ownership recovery")
 
     def _busy(self, value):
+        self.no_backup_view.setEnabled(not value)
         self.no_backup_view.scan.setEnabled(not value)
         self.firmware_view.busy(value)
         self.refresh_button.setEnabled(not value)
         self.recovery_button.setEnabled(not value)
         self.choose_button.setEnabled(not value)
         self.export_button.setEnabled(not value and self.backup is not None)
-        self.cancel_button.setEnabled(value)
+        self.cancel_button.setEnabled(value and self._kind != "erase execution")
         self.progress.setVisible(value)
         if value:
             self.progress.setRange(0, 0)
@@ -372,7 +373,11 @@ class MainWindow(QMainWindow):
 
     @Slot(object)
     def _receive(self, result):
-        if self._kind == "no-backup scan":
+        if self._kind == "erase preparation":
+            self.firmware_view.receive_backend(result)
+        elif self._kind == "erase execution":
+            self.firmware_view.receive_execution(result)
+        elif self._kind == "no-backup scan":
             self.no_backup_view.receive(result)
         elif self._kind == "firmware preflight":
             self.firmware_view.receive(result)
@@ -401,7 +406,7 @@ class MainWindow(QMainWindow):
 
     @Slot(str)
     def _failed(self, message):
-        if self._kind.startswith("firmware"):
+        if self._kind.startswith(("firmware","erase")):
             self.firmware_view.invalidate()
         self.status.setText("Operation did not complete: " + message)
         if not self._close_requested:
@@ -417,6 +422,8 @@ class MainWindow(QMainWindow):
 
     @Slot(object, object)
     def _progress(self, done, total):
+        if isinstance(done,str):
+            self.status.setText(done);self.firmware_view.output.appendPlainText(done);return
         # Qt progress bars use signed 32-bit ints; IPSWs may be many gigabytes.
         scale = 10000 if total > 2147483647 else total
         value = min(scale, done * scale // total) if total else 0
@@ -436,6 +443,8 @@ class MainWindow(QMainWindow):
     @Slot()
     def cancel_operation(self):
         if self._worker:
+            if self._kind == "erase execution":
+                self.status.setText("Erase transaction active/revalidating: no automatic cancel or kill. Keep power/USB connected and wait.");return
             self._worker.cancel.set()
             self.cancel_button.setEnabled(False)
             self.status.setText("Cancellation requested; waiting safely for the worker. Partial export output may remain.")

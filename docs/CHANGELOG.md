@@ -1,3 +1,12 @@
+# v0.6.0 — experimental signed ERASE integration
+
+- Real optional idevicerestore process adapter; exact target/variant, fresh observation, full rehash and tool fingerprint.
+- Separate expiring single-attempt typed device/build/hash/loss confirmation in GUI and interactive CLI.
+- Bounded sanitized/throttled progress, no automatic timeout/kill, isolated cache, no raw backend logfile.
+- Manifest payload-path validation before native backend; Keep execution still disabled.
+- Current native dependencies not bundled: old official MSYS2 package contract is insufficient.
+- No physical device/real IPSW or actual restore validation. Real Windows CI recorded separately.
+
 # v0.5 — No Backup Recovery and Windows build
 
 New prominent no-backup read-only scan, minimized/provenance-labelled extended

@@ -14,7 +14,7 @@ from .firmware import inspect_ipsw, prepare_recovery, DeviceIdentity, number, ex
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Read-only iOS backup inspection. No unlocking or device restore.")
+    parser = argparse.ArgumentParser(description="Read-only iOS utilities plus explicitly confirmed experimental signed ERASE; no account unlocking.")
     parser.add_argument("--version", action="version", version=__version__)
     sub = parser.add_subparsers(dest="command", required=True)
     for name in ("inspect", "list", "export"):
@@ -48,13 +48,30 @@ def main(argv=None) -> int:
     p.add_argument("--preference", choices=["keep", "erase"], default="keep")
     p.add_argument("--backup", choices=["yes", "no", "unknown"], default="unknown")
     sub.add_parser("recovery-execute", help="Explicitly DISABLED; always fails without invoking any backend")
+    for command in ('restore-prepare','restore-run'):
+        p=sub.add_parser(command,help='Experimental signed ERASE session; run requires separate interactive confirmation')
+        p.add_argument('ipsw');p.add_argument('--ecid',required=True,help='Explicit 0x ECID of the selected Recovery/DFU device; always verified by fresh read-only observation')
+        p.add_argument('--backup',choices=['yes','no','unknown'],default='unknown')
     sub.add_parser("capabilities")
     sub.add_parser("gui")
     p = sub.add_parser("fixture", help="Generate clearly synthetic test data in a NEW directory")
     p.add_argument("output")
     args = parser.parse_args(argv)
     try:
-        if args.command == "firmware-inspect":
+        if args.command in ('restore-prepare','restore-run'):
+            from .restore import probe_backend,observe_target,prepare_erase,confirmation_text,consent_for,execute_erase,canonical_ecid
+            if args.command=='restore-run' and not sys.stdin.isatty():raise ValueError('Interactive terminal required for separate destructive consent; no --yes or stdin piping')
+            backend=probe_backend();target,mode=observe_target(canonical_ecid(args.ecid),backend)
+            plan=prepare_recovery(inspect_ipsw(args.ipsw),target,'erase',args.backup)
+            session=prepare_erase(plan,probe=lambda:backend)
+            if args.command=='restore-prepare':
+                data={'status':'PREPARED_NOT_EXECUTED','notice':'In-memory session only; restore-run must independently reprepare and confirm. Apple authorization UNKNOWN. Optional tools not bundled.','backend_version':backend.version,'backend_sha256':backend.sha256,'plan':plan.summary()}
+            else:
+                print('REAL ERASE: irreversible loss, possibly no backup. Activation Lock may remain. No repair guarantee. Do not unplug/force-close.\nSelected firmware: '+plan.firmware.path+'\nType EXACT acknowledgement:\n'+confirmation_text(session),file=sys.stderr)
+                consent=consent_for(session,input('Acknowledgement: '))
+                data=execute_erase(session,consent,on_event=lambda message:print(message,file=sys.stderr))
+                print(json.dumps(data,indent=2));return 0 if data['returncode']==0 else 3
+        elif args.command == "firmware-inspect":
             data = asdict(inspect_ipsw(args.ipsw))
         elif args.command == "recovery-prepare":
             target = DeviceIdentity(args.product, args.board, number(args.chip_id, True), number(args.board_id, True), current_version=args.current_ios)

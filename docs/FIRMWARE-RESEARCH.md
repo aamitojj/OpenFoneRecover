@@ -1,3 +1,14 @@
+# v0.6 current addendum
+
+Optional real signed ERASE execution now lives in `restore.py`: see
+[RESTORE-v0.6.md](RESTORE-v0.6.md) for the full current safety/research contract.
+It requires modern external tools, fresh observed ECID/board/chip identity, full
+file revalidation and separate typed loss consent. Keep-data execution remains
+disabled; no physical restore was tested. GUI and CLI share the guarded executor;
+active native process is never automatically killed on timeout/close/cancel.
+The older notes below describe the earlier read-only/preflight implementation,
+not the complete v0.6 execution capability.
+
 # Device Recovery / firmware research — 7 November 2026 (IST)
 
 ## Fresh primary evidence, not a firmware compatibility service

@@ -13,10 +13,13 @@ def main():
         import tempfile
         app=QApplication([]);window=MainWindow(auto_refresh=False);window.show();app.processEvents()
         assert window.tabs.count()==6 and window.device_model.rowCount()==0
+        assert not window.firmware_view.execute_button.isEnabled()
+        from openfonerecover.restore import sanitized_event,REQUIRED
+        assert '--variant' in REQUIRED and 'SECRET' not in sanitized_event('ECID SECRET')
         with tempfile.TemporaryDirectory() as folder:
             report=inspect_ipsw(create_firmware_fixture(Path(folder)/'synthetic.ipsw'))
             assert prepare_recovery(report).execution=='BLOCKED'
-        report={'version':__version__,'platform':sys.platform,'gui_constructed_rendered':True,'tabs':6,'synthetic_preflight':True,'device_operations':False,'physical_device_tested':False}
+        report={'version':__version__,'platform':sys.platform,'gui_constructed_rendered':True,'tabs':6,'synthetic_preflight':True,'device_operations':False,'physical_device_tested':False,'experimental_erase_controls_constructed':True,'native_restore_backend_bundled':False}
         window.close();app.processEvents()
         Path(sys.argv[2]).write_text(json.dumps(report,indent=2));return 0
     from openfonerecover.gui import run

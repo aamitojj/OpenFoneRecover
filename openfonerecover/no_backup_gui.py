@@ -16,7 +16,7 @@ class NoBackupView(QWidget):
         for key,label in CONDITIONS.items():self.symptom.addItem(label,key)
         self.preference=QComboBox();self.preference.addItem('Keep My Data — preference, NOT guarantee','keep');self.preference.addItem('Erase Device — NOT execution consent','erase')
         form.addRow('Symptom YOU see',self.symptom);form.addRow('Data preference',self.preference);layout.addLayout(form)
-        warning=QLabel('NO BACKUP WARNING: erasing may permanently destroy the only copy of your data. Detection and preflight do not repair hardware, bypass locks or recover encrypted original data. No restore/erase is executed.');warning.setWordWrap(True);warning.setObjectName('warning');layout.addWidget(warning)
+        warning=QLabel('NO BACKUP WARNING: erasing may permanently destroy the only copy of your data. Detection and preflight do not repair hardware, bypass locks or recover encrypted original data. Scan/guidance never erase. Separate experimental ERASE session is available in Device Recovery only after explicit confirmation; current native tools required.');warning.setWordWrap(True);warning.setObjectName('warning');layout.addWidget(warning)
         row=QHBoxLayout();guide=QPushButton('Prepare condition-specific guidance');guide.clicked.connect(self.guidance);row.addWidget(guide)
         firmware=QPushButton('Inspect local firmware / Device Recovery →');firmware.clicked.connect(self.open_firmware);row.addWidget(firmware);layout.addLayout(row)
         self.details=QPlainTextEdit();self.details.setReadOnly(True);layout.addWidget(self.details,1)

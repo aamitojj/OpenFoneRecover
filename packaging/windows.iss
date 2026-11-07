@@ -1,4 +1,4 @@
-#define AppVersion "0.5.0"
+#define AppVersion "0.6.0"
 [Setup]
 AppId={{CB7E67D8-2302-4A45-A0B5-B056637E3935}
 AppName=OpenFoneRecover
@@ -11,7 +11,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
 OutputDir=..\artifacts
-OutputBaseFilename=OpenFoneRecover-0.5.0-win-x64-setup
+OutputBaseFilename=OpenFoneRecover-0.6.0-win-x64-setup
 Compression=lzma2/fast
 SolidCompression=yes
 WizardStyle=modern
