@@ -9,6 +9,7 @@ def main():
     if sys.platform!='win32':raise SystemExit('Build on actual Windows only')
     subprocess.run([sys.executable,'-m','PyInstaller','--noconfirm','--onedir','--windowed','--noupx','--name','OpenFoneRecover','--paths',str(ROOT),'--specpath','build-ci','--workpath','build-ci/work','--distpath','dist','packaging/windows_entry.py'],cwd=ROOT,check=True)
     stage=ROOT/'dist/OpenFoneRecover';licenses=stage/'LICENSES';licenses.mkdir()
+    (stage/'OFR-BUNDLE.json').write_text(json.dumps({'app':'OpenFoneRecover','version':'0.5.0'}))
     for dist in metadata.distributions():
         for f in dist.files or []:
             if any(x in str(f).lower() for x in ('license','copying','notice')) and '.dist-info/' in str(f).replace('\\','/'):

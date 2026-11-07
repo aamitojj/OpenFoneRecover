@@ -30,7 +30,11 @@ class FirmwareTests(unittest.TestCase):
             if entries is not None:
                 with warnings.catch_warnings():
                     warnings.simplefilter('ignore',UserWarning)
-                    for name,value in entries:z.writestr(name,value)
+                    for name,value in entries:
+                        if isinstance(name,str) and '\\' in name:
+                            # ZipInfo normalizes OS separators on Windows; build a real hostile raw name.
+                            raw=zipfile.ZipInfo('placeholder');raw.filename=name;raw.orig_filename=name;name=raw
+                        z.writestr(name,value)
             else:z.writestr('BuildManifest.plist',data if data is not None else plistlib.dumps(manifest or synthetic_manifest()))
     def observed(self,**kwargs):
         values=dict(product_type='SyntheticPhone99,1',hardware_model='syntheticap',chip_id=0x1234,board_id=2,source='observed-libirecovery',identifier='PRIVATE-EXAMPLE',identifier_kind='ECID')

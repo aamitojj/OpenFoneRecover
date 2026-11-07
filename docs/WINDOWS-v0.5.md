@@ -58,3 +58,10 @@ skipped or weakened to fake success. Primary CPython report:
 https://github.com/python/cpython/issues/157671 . Native-only discovery unit tests
 now target native_discover directly instead of accidentally querying actual PnP
 on Windows; separate mocked Windows-fallback tests remain.
+
+A second real Windows run passed the SQLite/timestamp checks but exposed Windows
+8.3 path alias comparison in install-directory export protection. Paths now
+canonicalize only AFTER symlink/junction rejection, and frozen-app exports also
+check the executable installation root. The hostile ZIP-name fixture now writes
+a raw backslash name explicitly because Windows ZipInfo otherwise normalizes it
+to a slash before writing; the inspector's refusal rule itself remains unchanged.

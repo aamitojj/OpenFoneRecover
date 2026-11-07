@@ -15,6 +15,7 @@ import plistlib
 import re
 import sqlite3
 import stat
+import sys
 from xml.parsers.expat import ExpatError
 
 
@@ -46,7 +47,8 @@ def no_links(path: Path) -> None:
 def absolute(path: str | Path) -> Path:
     p = Path(os.path.abspath(os.fspath(path)))
     no_links(p)
-    return p
+    # Canonicalize Windows 8.3 aliases/case after refusing links/junctions.
+    return p.resolve(strict=False)
 
 
 def safe_name(value: str, *, path: bool = False, empty: bool = False) -> None:
@@ -195,7 +197,8 @@ class Backup:
         if target == self.root or target.is_relative_to(self.root) or self.root.is_relative_to(target):
             raise BackupError("Export directory must be separate from the source backup")
         install_root = Path(__file__).resolve().parent.parent
-        if (install_root / "OFR-BUNDLE.json").is_file() and target.is_relative_to(install_root):
+        frozen_root = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else None
+        if ((install_root / "OFR-BUNDLE.json").is_file() and target.is_relative_to(install_root)) or (frozen_root is not None and target.is_relative_to(frozen_root)):
             raise BackupError("Do not export into the app installation directory")
         if target.exists() or target.is_symlink():
             raise BackupError("Export directory already exists; choose a NEW directory")
