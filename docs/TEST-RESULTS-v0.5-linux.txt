@@ -1,0 +1,179 @@
+test_active_sqlite_sidecars_rejected (test_backup.BackupTests.test_active_sqlite_sidecars_rejected) ... ok
+test_bad_or_missing_manifest (test_backup.BackupTests.test_bad_or_missing_manifest) ... ok
+test_cli_error_code (test_backup.BackupTests.test_cli_error_code) ... Error: Backup directory does not exist
+ok
+test_corrupt_database (test_backup.BackupTests.test_corrupt_database) ... ok
+test_corrupt_xml_plist (test_backup.BackupTests.test_corrupt_xml_plist) ... ok
+test_database_opened_read_only (test_backup.BackupTests.test_database_opened_read_only) ... ok
+test_directory_record_not_exported (test_backup.BackupTests.test_directory_record_not_exported) ... ok
+test_discovery_missing_dependency (test_backup.BackupTests.test_discovery_missing_dependency) ... ok
+test_discovery_no_device_and_error (test_backup.BackupTests.test_discovery_no_device_and_error) ... ok
+test_domain_traversal (test_backup.BackupTests.test_domain_traversal) ... ok
+test_empty_duplicate_unknown_selection (test_backup.BackupTests.test_empty_duplicate_unknown_selection) ... ok
+test_encrypted_rejected_before_database (test_backup.BackupTests.test_encrypted_rejected_before_database) ... ok
+test_existing_destination_never_overwritten (test_backup.BackupTests.test_existing_destination_never_overwritten) ... ok
+test_export_read_only_and_receipt (test_backup.BackupTests.test_export_read_only_and_receipt) ... ok
+test_fixture_deterministic_and_no_overwrite (test_backup.BackupTests.test_fixture_deterministic_and_no_overwrite) ... ok
+test_flat_payload_supported (test_backup.BackupTests.test_flat_payload_supported) ... ok
+test_inspection_and_literal_filter (test_backup.BackupTests.test_inspection_and_literal_filter) ... ok
+test_invalid_file_id (test_backup.BackupTests.test_invalid_file_id) ... ok
+test_missing_backup (test_backup.BackupTests.test_missing_backup) ... ok
+test_missing_database (test_backup.BackupTests.test_missing_database) ... ok
+test_missing_payload_preflight (test_backup.BackupTests.test_missing_payload_preflight) ... ok
+test_missing_schema (test_backup.BackupTests.test_missing_schema) ... ok
+test_source_destination_overlap (test_backup.BackupTests.test_source_destination_overlap) ... ok
+test_symlink_backup_and_destination_ancestor (test_backup.BackupTests.test_symlink_backup_and_destination_ancestor) ... ok
+test_symlink_manifest (test_backup.BackupTests.test_symlink_manifest) ... ok
+test_symlink_payload (test_backup.BackupTests.test_symlink_payload) ... ok
+test_symlink_shard_directory (test_backup.BackupTests.test_symlink_shard_directory) ... ok
+test_traversal_and_nonportable_filenames (test_backup.BackupTests.test_traversal_and_nonportable_filenames) ... ok
+test_unsupported_flags (test_backup.BackupTests.test_unsupported_flags) ... ok
+test_actual_identity_only_from_plist (test_devices.DeviceTests.test_actual_identity_only_from_plist) ... ok
+test_cancel_between_identity_queries (test_devices.DeviceTests.test_cancel_between_identity_queries) ... ok
+test_ipad_never_guessed_as_iphone (test_devices.DeviceTests.test_ipad_never_guessed_as_iphone) ... ok
+test_locked_or_untrusted_not_faked (test_devices.DeviceTests.test_locked_or_untrusted_not_faked) ... ok
+test_malformed_ids_cannot_be_subprocess_options (test_devices.DeviceTests.test_malformed_ids_cannot_be_subprocess_options) ... ok
+test_malformed_plist_is_per_device_error (test_devices.DeviceTests.test_malformed_plist_is_per_device_error) ... ok
+test_missing_identity_tool_keeps_generic (test_devices.DeviceTests.test_missing_identity_tool_keeps_generic) ... ok
+test_pnp_bad_json (test_devices.DeviceTests.test_pnp_bad_json) ... ok
+test_pnp_command_is_constant_and_readonly (test_devices.DeviceTests.test_pnp_command_is_constant_and_readonly) ... ok
+test_pnp_driver_issue_not_no_device (test_devices.DeviceTests.test_pnp_driver_issue_not_no_device) ... ok
+test_pnp_error_not_no_device (test_devices.DeviceTests.test_pnp_error_not_no_device) ... ok
+test_pnp_filters_nonapple_and_preserves_generic (test_devices.DeviceTests.test_pnp_filters_nonapple_and_preserves_generic) ... ok
+test_pnp_singleton_empty_and_duplicates (test_devices.DeviceTests.test_pnp_singleton_empty_and_duplicates) ... ok
+test_timeout (test_devices.DeviceTests.test_timeout) ... ok
+test_unknown_model_preserved (test_devices.DeviceTests.test_unknown_model_preserved) ... ok
+test_windows_fallback_without_native_tools (test_devices.DeviceTests.test_windows_fallback_without_native_tools) ... ok
+test_windows_pnp_empty_vs_error (test_devices.DeviceTests.test_windows_pnp_empty_vs_error) ... ok
+test_ambiguous_identity (test_firmware.FirmwareTests.test_ambiguous_identity) ... ok
+test_bad_hardware_values (test_firmware.FirmwareTests.test_bad_hardware_values) ... ok
+test_binary_alias_offsets_rejected (test_firmware.FirmwareTests.test_binary_alias_offsets_rejected) ... ok
+test_binary_plist (test_firmware.FirmwareTests.test_binary_plist) ... ok
+test_cancel_before_and_during_hash (test_firmware.FirmwareTests.test_cancel_before_and_during_hash) ... ok
+test_cli_inspect_prepare_execute (test_firmware.FirmwareTests.test_cli_inspect_prepare_execute) ... ok
+test_corrupt_archive (test_firmware.FirmwareTests.test_corrupt_archive) ... ok
+test_corrupt_manifest_crc (test_firmware.FirmwareTests.test_corrupt_manifest_crc) ... ok
+test_directory_count_before_zipfile (test_firmware.FirmwareTests.test_directory_count_before_zipfile) ... ok
+test_directory_size_bound (test_firmware.FirmwareTests.test_directory_size_bound) ... ok
+test_duplicate_and_case_alias_manifest (test_firmware.FirmwareTests.test_duplicate_and_case_alias_manifest) ... ok
+test_duplicate_plist_key (test_firmware.FirmwareTests.test_duplicate_plist_key) ... ok
+test_each_board_mismatch (test_firmware.FirmwareTests.test_each_board_mismatch) ... ok
+test_encrypted_flag (test_firmware.FirmwareTests.test_encrypted_flag) ... ok
+test_erase_not_consent_and_no_backup_warning (test_firmware.FirmwareTests.test_erase_not_consent_and_no_backup_warning) ... ok
+test_execute_always_blocked (test_firmware.FirmwareTests.test_execute_always_blocked) ... ok
+test_file_mutation_during_hash (test_firmware.FirmwareTests.test_file_mutation_during_hash) ... ok
+test_fixture_deterministic (test_firmware.FirmwareTests.test_fixture_deterministic) ... ok
+test_hash_binding_not_only_stat_comparison (test_firmware.FirmwareTests.test_hash_binding_not_only_stat_comparison) ... ok
+test_hash_change_with_restored_mtime_detected (test_firmware.FirmwareTests.test_hash_change_with_restored_mtime_detected) ... ok
+test_hash_progress_large_safe_chunks (test_firmware.FirmwareTests.test_hash_progress_large_safe_chunks) ... ok
+test_inspection_and_preflight_have_no_network_or_process_calls (test_firmware.FirmwareTests.test_inspection_and_preflight_have_no_network_or_process_calls) ... ok
+test_invalid_context_and_numbers (test_firmware.FirmwareTests.test_invalid_context_and_numbers) ... ok
+test_keep_default_and_no_actions (test_firmware.FirmwareTests.test_keep_default_and_no_actions) ... ok
+test_keep_no_erase_fallback (test_firmware.FirmwareTests.test_keep_no_erase_fallback) ... ok
+test_malformed_identifier_and_versions (test_firmware.FirmwareTests.test_malformed_identifier_and_versions) ... ok
+test_malformed_plist (test_firmware.FirmwareTests.test_malformed_plist) ... ok
+test_manual_never_observed_match (test_firmware.FirmwareTests.test_manual_never_observed_match) ... ok
+test_misleading_directory_count_rejected_before_allocation (test_firmware.FirmwareTests.test_misleading_directory_count_rejected_before_allocation) ... ok
+test_mismatched_restore_behavior (test_firmware.FirmwareTests.test_mismatched_restore_behavior) ... ok
+test_missing_board_allowed_but_incomplete (test_firmware.FirmwareTests.test_missing_board_allowed_but_incomplete) ... ok
+test_missing_manifest (test_firmware.FirmwareTests.test_missing_manifest) ... ok
+test_mtime_after_plan (test_firmware.FirmwareTests.test_mtime_after_plan) ... ok
+test_no_sensitive_identifier_in_summary (test_firmware.FirmwareTests.test_no_sensitive_identifier_in_summary) ... ok
+test_nonroot_manifest (test_firmware.FirmwareTests.test_nonroot_manifest) ... ok
+test_observed_match_not_ready (test_firmware.FirmwareTests.test_observed_match_not_ready) ... ok
+test_oversize_metadata (test_firmware.FirmwareTests.test_oversize_metadata) ... ok
+test_padded_equal_versions_are_not_downgrade (test_firmware.FirmwareTests.test_padded_equal_versions_are_not_downgrade) ... ok
+test_plan_immutable (test_firmware.FirmwareTests.test_plan_immutable) ... ok
+test_product_mismatch (test_firmware.FirmwareTests.test_product_mismatch) ... ok
+test_revalidate_unchanged (test_firmware.FirmwareTests.test_revalidate_unchanged) ... ok
+test_source_symlink (test_firmware.FirmwareTests.test_source_symlink) ... ok
+test_symlink_member (test_firmware.FirmwareTests.test_symlink_member) ... ok
+test_tamper_after_plan (test_firmware.FirmwareTests.test_tamper_after_plan) ... ok
+test_unknown_generic_incomplete (test_firmware.FirmwareTests.test_unknown_generic_incomplete) ... ok
+test_unsafe_members (test_firmware.FirmwareTests.test_unsafe_members) ... ok
+test_valid_hash_summary_readonly (test_firmware.FirmwareTests.test_valid_hash_summary_readonly) ... ok
+test_version_context_unknown_match_and_downgrade (test_firmware.FirmwareTests.test_version_context_unknown_match_and_downgrade) ... ok
+test_xml_depth_bound (test_firmware.FirmwareTests.test_xml_depth_bound) ... ok
+test_xml_entities (test_firmware.FirmwareTests.test_xml_entities) ... ok
+test_zip64_directory_supported (test_firmware.FirmwareTests.test_zip64_directory_supported) ... ok
+test_background_preflight_and_rehash (test_gui.FirmwareGuiTests.test_background_preflight_and_rehash) ... This plugin does not support propagateSizeHints()
+ok
+test_default_keep_selection_never_actions (test_gui.FirmwareGuiTests.test_default_keep_selection_never_actions) ... This plugin does not support propagateSizeHints()
+ok
+test_edits_invalidate_prepared_plan_and_consent (test_gui.FirmwareGuiTests.test_edits_invalidate_prepared_plan_and_consent) ... This plugin does not support propagateSizeHints()
+ok
+test_failed_recheck_invalidates_plan (test_gui.FirmwareGuiTests.test_failed_recheck_invalidates_plan) ... This plugin does not support propagateSizeHints()
+ok
+test_firmware_close_cancellation_and_responsiveness (test_gui.FirmwareGuiTests.test_firmware_close_cancellation_and_responsiveness) ... This plugin does not support propagateSizeHints()
+ok
+test_multi_gigabyte_progress_does_not_overflow_qt (test_gui.FirmwareGuiTests.test_multi_gigabyte_progress_does_not_overflow_qt) ... This plugin does not support propagateSizeHints()
+ok
+test_recovery_observation_local_match_only (test_gui.FirmwareGuiTests.test_recovery_observation_local_match_only) ... This plugin does not support propagateSizeHints()
+ok
+test_stale_worker_result_discarded (test_gui.FirmwareGuiTests.test_stale_worker_result_discarded) ... This plugin does not support propagateSizeHints()
+ok
+test_target_provenance_no_pnp_exact_identity (test_gui.FirmwareGuiTests.test_target_provenance_no_pnp_exact_identity) ... This plugin does not support propagateSizeHints()
+ok
+test_background_load_search_select_export (test_gui.GuiTests.test_background_load_search_select_export) ... This plugin does not support propagateSizeHints()
+ok
+test_error_keeps_widget_alive (test_gui.GuiTests.test_error_keeps_widget_alive) ... This plugin does not support propagateSizeHints()
+ok
+test_event_loop_responsive_and_close_waits (test_gui.GuiTests.test_event_loop_responsive_and_close_waits) ... This plugin does not support propagateSizeHints()
+ok
+test_refresh_and_details (test_gui.GuiTests.test_refresh_and_details) ... This plugin does not support propagateSizeHints()
+ok
+test_reject_second_parallel_job (test_gui.GuiTests.test_reject_second_parallel_job) ... This plugin does not support propagateSizeHints()
+ok
+test_tabs_no_demo_devices (test_gui.GuiTests.test_tabs_no_demo_devices) ... This plugin does not support propagateSizeHints()
+ok
+test_erase_preference_transfers_not_execution (test_gui.NoBackupGuiTests.test_erase_preference_transfers_not_execution) ... This plugin does not support propagateSizeHints()
+ok
+test_prominent_no_backup_and_raised_buttons (test_gui.NoBackupGuiTests.test_prominent_no_backup_and_raised_buttons) ... This plugin does not support propagateSizeHints()
+ok
+test_single_click_async_no_device (test_gui.NoBackupGuiTests.test_single_click_async_no_device) ... This plugin does not support propagateSizeHints()
+ok
+test_plan_selection_erase_warning (test_gui.PlannerGuiTests.test_plan_selection_erase_warning) ... This plugin does not support propagateSizeHints()
+ok
+test_recovery_query_display_no_lock_inference (test_gui.PlannerGuiTests.test_recovery_query_display_no_lock_inference) ... This plugin does not support propagateSizeHints()
+ok
+test_all_conditions_are_conditional_and_no_actions (test_recovery_planner.PlannerTests.test_all_conditions_are_conditional_and_no_actions) ... ok
+test_carrier_and_mdm_separate_authorities (test_recovery_planner.PlannerTests.test_carrier_and_mdm_separate_authorities) ... ok
+test_cli_plan_is_local_and_readonly (test_recovery_planner.PlannerTests.test_cli_plan_is_local_and_readonly) ... ok
+test_invalid_secrets_and_context_rejected (test_recovery_planner.PlannerTests.test_invalid_secrets_and_context_rejected) ... ok
+test_no_authorization (test_recovery_planner.PlannerTests.test_no_authorization) ... ok
+test_no_hardware_repair_guarantee (test_recovery_planner.PlannerTests.test_no_hardware_repair_guarantee) ... ok
+test_offline_activation_not_assumed (test_recovery_planner.PlannerTests.test_offline_activation_not_assumed) ... ok
+test_passcode_erase_and_activation_warning (test_recovery_planner.PlannerTests.test_passcode_erase_and_activation_warning) ... ok
+test_priority_selection_is_not_consent_or_device_action (test_recovery_planner.PlannerTests.test_priority_selection_is_not_consent_or_device_action) ... ok
+test_repair_update_not_guaranteed_restore_erases (test_recovery_planner.PlannerTests.test_repair_update_not_guaranteed_restore_erases) ... ok
+test_sim_not_carrier_and_never_guess (test_recovery_planner.PlannerTests.test_sim_not_carrier_and_never_guess) ... ok
+test_unknown_context_never_assumed (test_recovery_planner.PlannerTests.test_unknown_context_never_assumed) ... ok
+test_connection_error_not_proof_no_device (test_recovery_planner.RecoveryTests.test_connection_error_not_proof_no_device) ... ok
+test_dfu_port_dfu_wtf_unknown (test_recovery_planner.RecoveryTests.test_dfu_port_dfu_wtf_unknown) ... ok
+test_duplicates_and_malformed_fields (test_recovery_planner.RecoveryTests.test_duplicates_and_malformed_fields) ... ok
+test_explicit_recovery_mode_and_identifiers (test_recovery_planner.RecoveryTests.test_explicit_recovery_mode_and_identifiers) ... ok
+test_missing_dependency (test_recovery_planner.RecoveryTests.test_missing_dependency) ... ok
+test_no_inferred_mode_from_model_or_pid (test_recovery_planner.RecoveryTests.test_no_inferred_mode_from_model_or_pid) ... ok
+test_only_query_command_executed (test_recovery_planner.RecoveryTests.test_only_query_command_executed) ... ok
+test_output_size_bounds (test_recovery_planner.RecoveryTests.test_output_size_bounds) ... ok
+test_sensitive_extra_fields_not_exposed (test_recovery_planner.RecoveryTests.test_sensitive_extra_fields_not_exposed) ... ok
+test_timeout_malformed_and_cancel (test_recovery_planner.RecoveryTests.test_timeout_malformed_and_cancel) ... ok
+test_unknown_product_remains_unmapped (test_recovery_planner.RecoveryTests.test_unknown_product_remains_unmapped) ... ok
+test_bundled_install_export_refusal (test_v02_safety.V02SafetyTests.test_bundled_install_export_refusal) ... ok
+test_cancel_before_export_no_output (test_v02_safety.V02SafetyTests.test_cancel_before_export_no_output) ... ok
+test_cancel_inventory (test_v02_safety.V02SafetyTests.test_cancel_inventory) ... ok
+test_cancel_mid_export_no_success_receipt_source_unchanged (test_v02_safety.V02SafetyTests.test_cancel_mid_export_no_success_receipt_source_unchanged) ... ok
+test_legacy_binary_builder_disabled_for_source_update (test_v02_safety.V02SafetyTests.test_legacy_binary_builder_disabled_for_source_update) ... ok
+test_packaging_archive_paths_and_non_pe (test_v02_safety.V02SafetyTests.test_packaging_archive_paths_and_non_pe) ... ok
+test_scoped_uninstall_list_no_recursive_delete (test_v02_safety.V02SafetyTests.test_scoped_uninstall_list_no_recursive_delete) ... ok
+test_backend_expanded_metadata (test_v05.MetadataTests.test_backend_expanded_metadata) ... ok
+test_bounds_and_keys (test_v05.MetadataTests.test_bounds_and_keys) ... ok
+test_complex_not_recursed (test_v05.MetadataTests.test_complex_not_recursed) ... ok
+test_no_invented_values (test_v05.MetadataTests.test_no_invented_values) ... ok
+test_private_and_unknown_redacted (test_v05.MetadataTests.test_private_and_unknown_redacted) ... ok
+test_scan_calls_only_readonly_adapters (test_v05.MetadataTests.test_scan_calls_only_readonly_adapters) ... ok
+
+----------------------------------------------------------------------
+Ran 153 tests in 1.280s
+
+OK

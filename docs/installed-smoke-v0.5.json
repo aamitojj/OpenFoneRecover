@@ -1,0 +1,9 @@
+{
+  "version": "0.5.0",
+  "platform": "win32",
+  "gui_constructed_rendered": true,
+  "tabs": 6,
+  "synthetic_preflight": true,
+  "device_operations": false,
+  "physical_device_tested": false
+}

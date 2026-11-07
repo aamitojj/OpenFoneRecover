@@ -3,12 +3,14 @@
 New prominent no-backup read-only scan, minimized/provenance-labelled extended
 device metadata and modern tactile raised-button UI. No backup is required for
 detection or local firmware preflight; no protected data/lock/repair guarantee.
-Actual restore/erase execution remains blocked. Windows build is now requested
-on a real GitHub Actions runner; its status must be verified, not assumed.
+Actual restore/erase execution remains blocked. A genuine unsigned per-user
+Windows installer was built and install/runtime/uninstall-smoked on a real
+Windows Server 2022 runner. This is NOT physical-iPhone or Windows 10/11 hardware
+validation. Successful run: https://github.com/aamitojj/OpenFoneRecover/actions/runs/42374247851
 Repository: https://github.com/aamitojj/OpenFoneRecover (PRIVATE).
 Windows builds: https://github.com/aamitojj/OpenFoneRecover/actions/workflows/windows.yml
 See docs/WINDOWS-v0.5.md for installer/licence/testing details. Earlier version
-sections below are historical; no v0.5 Windows success claim until CI passes.
+sections below are historical. See docs/VALIDATION-v0.5.md for exact evidence.
 
 # OpenFoneRecover v0.4 — Device Recovery (source only)
 
