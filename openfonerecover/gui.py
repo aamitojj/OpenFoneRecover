@@ -299,7 +299,7 @@ class MainWindow(QMainWindow):
                           "Uses Qt / PySide6 / Shiboken 6.10.3, Copyright The Qt Company Ltd. and contributors, under LGPLv3.\n" +
                           "Shared libraries are replaceable; modification and reverse engineering for debugging such modifications are permitted.\n" +
                           "See THIRD_PARTY_NOTICES.md, LICENSES and SOURCE-ACCESS.md in the Windows bundle for licenses, source and rebuilding instructions.\n" +
-                          "No actual iPhone or Windows runtime verification was available for this release.")
+                          "No physical iPhone was tested. Windows-native CI evidence and installer status are recorded in GitHub Actions; see docs/WINDOWS-v0.5.md.")
         l.addWidget(text)
         self.tabs.addTab(page, "Capabilities & ownership recovery")
 

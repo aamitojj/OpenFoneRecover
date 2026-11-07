@@ -5,6 +5,8 @@ device metadata and modern tactile raised-button UI. No backup is required for
 detection or local firmware preflight; no protected data/lock/repair guarantee.
 Actual restore/erase execution remains blocked. Windows build is now requested
 on a real GitHub Actions runner; its status must be verified, not assumed.
+Repository: https://github.com/aamitojj/OpenFoneRecover (PRIVATE).
+Windows builds: https://github.com/aamitojj/OpenFoneRecover/actions/workflows/windows.yml
 See docs/WINDOWS-v0.5.md for installer/licence/testing details. Earlier version
 sections below are historical; no v0.5 Windows success claim until CI passes.
 

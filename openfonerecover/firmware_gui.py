@@ -37,7 +37,7 @@ class FirmwareView(QWidget):
         self.inspect_button.clicked.connect(self.prepare);layout.addWidget(self.inspect_button)
         self.recheck_button = QPushButton('Recheck prepared file binding (rehash; still NO execution)')
         self.recheck_button.clicked.connect(self.recheck);self.recheck_button.setEnabled(False);layout.addWidget(self.recheck_button)
-        blocked = QLabel('EXECUTION BLOCKED in v0.4. Selecting Erase is not consent. A future executor requires separate device/firmware-specific irreversible-loss confirmation, even with no backup. Activation Lock may remain.')
+        blocked = QLabel('EXECUTION BLOCKED in v0.5. Selecting Erase is not consent. A future executor requires separate device/firmware-specific irreversible-loss confirmation, even with no backup. Activation Lock may remain.')
         blocked.setWordWrap(True);layout.addWidget(blocked)
         self.output = QPlainTextEdit();self.output.setReadOnly(True)
         self.output.setPlainText('\n'.join(EXECUTION_BLOCKERS)+'\n\nSources:\n'+'\n'.join(SOURCES));layout.addWidget(self.output,1)

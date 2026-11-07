@@ -23,7 +23,7 @@ SOURCES = (
     'https://github.com/libimobiledevice/idevicerestore/blob/ae8cfb4aa919000b283a0fe7db96b1a321a010d3/src/idevicerestore.c',
 )
 EXECUTION_BLOCKERS = (
-    'Execution is disabled in v0.4: no validated device-bound restore transaction or online Apple authorization integration.',
+    'Execution is disabled in this release: no validated device-bound restore transaction or online Apple authorization integration.',
     'Keep My Data is a preference, not a guarantee. Upstream default update can select an erase identity; no automatic fallback is allowed here.',
     'An exact variant option exists upstream, but its presence alone is not a data-preservation guarantee or validated installed-backend contract.',
     'Erase Device is NOT consent. A future executor must require separate explicit irreversible-loss/no-backup confirmation naming the freshly verified device and firmware.',
