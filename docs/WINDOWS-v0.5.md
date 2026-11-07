@@ -65,3 +65,8 @@ canonicalize only AFTER symlink/junction rejection, and frozen-app exports also
 check the executable installation root. The hostile ZIP-name fixture now writes
 a raw backslash name explicitly because Windows ZipInfo otherwise normalizes it
 to a slash before writing; the inspector's refusal rule itself remains unchanged.
+
+The raw-name regression then exposed ZipInfo read-time normalization as well:
+Windows can turn a stored backslash into a slash while preserving orig_filename.
+Inspector now rejects any orig_filename/filename discrepancy before using names.
+This fixes a real cross-platform ambiguous-name acceptance, not merely the test.

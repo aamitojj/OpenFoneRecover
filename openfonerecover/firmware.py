@@ -238,7 +238,7 @@ def inspect_ipsw(path, cancel=None, progress=None) -> FirmwareReport:
                     _cancel(cancel)
                     name = entry.filename
                     parts = PurePosixPath(name).parts
-                    if len(name) > 1024 or '\\' in name or '\x00' in entry.orig_filename or any(ord(c)<32 or ord(c)==127 for c in name) or name.startswith('/') or ':' in name or '//' in name or any(x in ('.','..') for x in name.split('/')):
+                    if entry.orig_filename != name or len(name) > 1024 or '\\' in name or '\x00' in entry.orig_filename or any(ord(c)<32 or ord(c)==127 for c in name) or name.startswith('/') or ':' in name or '//' in name or any(x in ('.','..') for x in name.split('/')):
                         raise FirmwareError('Unsafe/ambiguous ZIP member name')
                     normalized = name.rstrip('/').casefold()
                     if normalized in names:

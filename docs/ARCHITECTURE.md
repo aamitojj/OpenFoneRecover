@@ -90,3 +90,20 @@ inferred. Recheck rehashes; execution always fails closed, no backend runner.
 preferences, revision-token invalidation and redacted identifier summaries.
 `firmware_fixture.py`: deterministic synthetic metadata only, never bootable.
 No app network paths or device-changing flags added. See FIRMWARE-SAFETY.md.
+
+## v0.5 no-backup/device-information shell
+
+`no_backup.py` composes only read-only discovery and optional recovery query.
+Their observations remain separate; no multiple-target association is inferred.
+`device_details.py` minimizes returned metadata: reviewed primitive fields shown,
+sensitive keys redacted, arbitrary unknown/complex fields withheld rather than
+accidentally disclosing secrets. Missing fields remain unknown, never invented.
+`no_backup_gui.py` is the prominent six-tab dashboard with one-click async scan,
+human summaries, data preference and source-cited no-backup guidance. It can
+transfer preference/no-backup context into local firmware preflight, never execute.
+Tactile gradient/border buttons have pressed and keyboard-focus states.
+
+Windows distribution is a real-runner PyInstaller onedir / Inno Setup pipeline.
+DLLs remain replaceable and corresponding sources/licences are bundled. Initial
+real Windows failures drove explicit SQLite URI and Windows timestamp/path-alias
+fixes; exact current CI evidence is in the versioned validation/run artifacts.

@@ -49,3 +49,11 @@ Windows Qt/driver testing; pinned supported upstream contract; no-fallback exact
 variant checks; fresh target/ECID reconnect binding; online Apple authorization;
 independent irreversible-loss consent gate and transaction/race design. No custom
 firmware or signing/Activation Lock bypass promised.
+
+## v0.5 remaining gates
+
+One-click no-backup scan is implemented, not one-click destructive repair.
+Every-detail discovery is limited by device mode/trust/backend/driver exposure.
+Next: authorized physical iPhone/Windows 10/11 driver validation, long inventory
+pagination, reviewed extra diagnostics domains, and separately verified firmware
+execution transaction/consent gates. No hardware-fault or lock-removal guarantee.
