@@ -136,7 +136,7 @@ class Backup:
 
     def _connect(self) -> sqlite3.Connection:
         self._regular(self.db)
-        conn = sqlite3.connect(self.db.as_uri() + "?mode=ro&immutable=1")
+        conn = sqlite3.connect(self.db.as_uri() + "?mode=ro&immutable=1", uri=True)
         conn.execute("PRAGMA query_only=ON")
         conn.execute("PRAGMA trusted_schema=OFF")
         return conn

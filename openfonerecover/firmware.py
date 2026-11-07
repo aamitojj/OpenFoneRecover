@@ -221,7 +221,12 @@ def inspect_ipsw(path, cancel=None, progress=None) -> FirmwareReport:
     _cancel(cancel); p = _path(path)
     try:
         with p.open('rb') as stream:
-            before = _stamp(os.fstat(stream.fileno()))
+            handle_stat = os.fstat(stream.fileno())
+            path_stat = p.stat()
+            if not os.path.samestat(handle_stat, path_stat):
+                raise FirmwareError('Firmware pathname does not name the opened file')
+            before = _stamp(handle_stat)
+            path_before = _stamp(path_stat)
             _central_bound(stream, before.size, cancel)
             stream.seek(0)
             with zipfile.ZipFile(stream) as archive:
@@ -290,9 +295,13 @@ def inspect_ipsw(path, cancel=None, progress=None) -> FirmwareReport:
                 digest.update(block); done += len(block)
                 if progress: progress(done, before.size)
             _cancel(cancel)
-            if before != _stamp(os.fstat(stream.fileno())) or before != _stamp(p.stat()) or done != before.size:
+            after_handle = os.fstat(stream.fileno())
+            after_path = p.stat()
+            # Windows stat/fstat may disagree on ctime meaning (CPython #157671).
+            # Compare each API to its own initial value, plus same-file identity.
+            if before != _stamp(after_handle) or path_before != _stamp(after_path) or not os.path.samestat(after_handle, after_path) or done != before.size:
                 raise FirmwareError('Firmware changed during inspection; discard results')
-            return FirmwareReport(str(p), before, digest.hexdigest(), version, build, products, tuple(parsed), len(entries))
+            return FirmwareReport(str(p), path_before, digest.hexdigest(), version, build, products, tuple(parsed), len(entries))
     except FirmwareError:
         raise
     except (OSError, ValueError, TypeError, KeyError, OverflowError, struct.error, zipfile.BadZipFile, RuntimeError, expat.ExpatError, RecursionError, zlib.error) as exc:

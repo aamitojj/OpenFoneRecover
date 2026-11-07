@@ -12,3 +12,6 @@ build-ci/
 dist/
 artifacts/
 *.spec
+
+releases/
+docs/SOURCE-MANIFEST-*.json

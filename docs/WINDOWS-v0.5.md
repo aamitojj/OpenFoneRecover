@@ -47,3 +47,14 @@ Primary packaging evidence opened 7 November 2026 (IST):
   (contains historical March 2021 Qt6 limitation text; not treated as current
   proof. Real runner/frozen GUI results are the validation gate. Its suggested
   global package deletions were not followed.)
+
+## First real-runner findings
+
+Initial real Windows run exposed an SQLite URI bug (missing explicit `uri=True`)
+and inconsistent Windows stat/fstat ctime meanings. Fixed by explicit URI mode
+and comparing handle timestamps to handle timestamps, path timestamps to path
+timestamps, retaining same-file identity and full digest checks. No check was
+skipped or weakened to fake success. Primary CPython report:
+https://github.com/python/cpython/issues/157671 . Native-only discovery unit tests
+now target native_discover directly instead of accidentally querying actual PnP
+on Windows; separate mocked Windows-fallback tests remain.

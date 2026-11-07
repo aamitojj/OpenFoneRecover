@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from openfonerecover.backup import Backup, BackupError
 from openfonerecover.cli import main
-from openfonerecover.devices import discover
+from openfonerecover.devices import native_discover as discover
 from openfonerecover.fixture import create_fixture
 
 
