@@ -67,3 +67,6 @@ integer signals and scaled Qt progress, avoiding signed-32-bit bar overflow.
 
 ## v0.7
 Downgrade is explicit ERASE intent, not unsigned downgrade. Runtime typed consent binds version context. Apple signing/SEP/baseband final checks remain pending. Secure native TLS profile required; see OPERATIONS-v0.7.md.
+
+## v0.8
+v0.8 entry command is changing, positional UDID only after exact combined consent. It may initiate a trust handshake; user handles device UI. Unknown hardware needs manual Recovery. Only expected source/mode transition permitted, all file/tool/hardware bindings retained. No active flasher kill.

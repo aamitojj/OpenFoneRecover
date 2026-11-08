@@ -26,6 +26,8 @@ class Observation:
     sim_status:str='UNKNOWN'
     ecid:int|None=field(default=None,repr=False)
     observed_at:float=field(default_factory=time.monotonic,compare=False)
+    chip_id:int|None=None
+    board_id:int|None=None
     def public(self):
         data=asdict(self);data.pop('udid');data.pop('observed_at');data.pop('ecid');return data
 
@@ -51,7 +53,10 @@ def observe(udid,info_tool=None):
     if sim not in ('kCTSIMSupportSIMStatusReady','kCTSIMSupportSIMStatusNotInserted','kCTSIMSupportSIMStatusPINLocked','kCTSIMSupportSIMStatusPUKLocked'):sim='UNKNOWN'
     ecid=data.get('UniqueChipID')
     if not isinstance(ecid,int) or isinstance(ecid,bool) or not 0<ecid<2**64:ecid=None
-    return Observation(udid,product,hardware.lower(),version,build,state,sim,ecid)
+    chip=data.get('ChipID');board=data.get('BoardId')
+    chip=chip if isinstance(chip,int) and not isinstance(chip,bool) and 0<=chip<=0xffffffff else None
+    board=board if isinstance(board,int) and not isinstance(board,bool) and 0<=board<=0xffffffff else None
+    return Observation(udid,product,hardware.lower(),version,build,state,sim,ecid,chip_id=chip,board_id=board)
 
 def diagnostics(udid,*,observer=None):
     try:

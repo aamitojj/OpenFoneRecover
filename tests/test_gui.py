@@ -207,7 +207,7 @@ class NoBackupGuiTests(unittest.TestCase):
     tearDown = GuiTests.tearDown
     wait_idle = GuiTests.wait_idle
     def test_prominent_no_backup_and_raised_buttons(self):
-        self.assertEqual(self.window.tabs.tabText(0),'No Backup Recovery')
+        self.assertEqual(self.window.tabs.tabText(0),'Home')
         self.assertEqual(self.window.no_backup_view.preference.currentData(),'keep')
         self.assertIn('border-bottom: 4px',self.window.styleSheet())
         self.assertIn('QPushButton:focus',self.window.styleSheet())
@@ -221,5 +221,5 @@ class NoBackupGuiTests(unittest.TestCase):
     def test_erase_preference_transfers_not_execution(self):
         view=self.window.no_backup_view;view.preference.setCurrentIndex(1);view.open_firmware()
         self.assertEqual(self.window.firmware_view.preference.currentData(),'erase')
-        self.assertEqual(self.window.firmware_view.backup.currentData(),'no')
+        self.assertEqual(self.window.firmware_view.backup.currentData(),'unknown')
         self.assertIsNone(self.window.firmware_view.plan);self.assertIsNone(self.window._worker)

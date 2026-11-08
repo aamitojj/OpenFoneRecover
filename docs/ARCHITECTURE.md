@@ -121,3 +121,6 @@ fixes; exact current CI evidence is in the versioned validation/run artifacts.
 
 ## v0.7
 activation.py provides exact read-only observations, separate single-use Apple-data consent and actual fixed batch process + status readback. downgrade.py wraps existing real restore transaction with bound version provenance/intent; runtime.py resolves vetted bundled tools. jailbreak.py is an offline partial conservative matrix only. services_gui.py exposes async diagnostics/retry/checker with no arbitrary shell. Native source recipe/TLS profile and separate workflow provide provenance; no device operation in tests/CI.
+
+## v0.8
+v0.8 normal_recovery.py preserves original erase executor: expiring combined normal-entry/erase binding, fresh normal read, bounded same-ECID recovery wait then independent erase checks. FirmwareView automates read-only preparation, never execution. Home/sidebar routes existing pages; optional advanced details.

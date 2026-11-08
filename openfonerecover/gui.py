@@ -104,23 +104,18 @@ class DeviceModel(QAbstractTableModel):
 
 
 STYLE = """
-QWidget { font-family: 'Segoe UI', sans-serif; font-size: 13px; color: #e5edf9; background: #111b2d; }
-QLabel#hero { font-size: 27px; font-weight: bold; color: #ffffff; }
-QLabel#subtitle { color: #a4b8d3; padding-bottom: 10px; }
-QTabWidget::pane { border: 1px solid #2d405b; border-radius: 8px; }
-QTabBar::tab { padding: 12px 24px; background: #1a2941; }
-QTabBar::tab:selected { background: #245f9a; color: white; }
-QPushButton { border: 1px solid #426b96; border-top: 1px solid #729fc5; border-bottom: 4px solid #09223d; background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #355d84,stop:1 #173859); padding: 10px 16px; border-radius: 9px; }
-QPushButton:pressed { border-top: 3px solid #09223d; border-bottom: 1px solid #426b96; padding-top: 12px; padding-bottom: 8px; }
-QPushButton:focus { border: 2px solid #61d8ff; }
-QPushButton#primary { font-size: 18px; font-weight: bold; color: #e7fbff; background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #227da8,stop:1 #144065); min-height: 32px; border-bottom: 5px solid #061b31; }
-QLabel#warning { background: #342d1d; color: #ffdc9d; padding: 14px; border: 1px solid #6d5931; border-radius: 9px; }
-QPushButton:hover { background: #2e6194; } QPushButton:disabled { color: #718198; background: #1a2638; }
-QLineEdit, QPlainTextEdit, QTextBrowser, QTableView { background: #0d1726; border: 1px solid #30415b; border-radius: 4px; padding: 5px; }
-QHeaderView::section { background: #1e304a; color: #dbeaff; border: 0; padding: 8px; }
-QTableView::item:selected { background: #245f9a; }
-QProgressBar { border: 1px solid #38516f; border-radius: 4px; text-align: center; }
-QProgressBar::chunk { background: #3289c5; }
+QWidget {font-family:'Segoe UI',sans-serif;font-size:13px;color:#24324b;background:#f4f7fc;}
+QLabel#hero {font-size:28px;font-weight:700;color:#193155;}
+QLabel#subtitle {color:#63738d;padding-bottom:8px;}
+QLabel#warning {background:#fff0d8;color:#7b440c;padding:15px;border-radius:12px;border:1px solid #f0c583;}
+QPushButton {background:white;border:1px solid #c7d4e7;border-bottom: 4px solid #b8c9df;border-radius:10px;padding:11px 16px;color:#28476d;}
+QPushButton:hover {background:#e5edfc;} QPushButton:pressed {border-bottom:1px solid #9fb2ce;padding-top:13px;}
+QPushButton:focus {border:2px solid #3677de;} QPushButton:disabled {color:#8b97a8;background:#e9eef6;}
+QPushButton#primary {background:#306bd3;color:white;font-size:17px;font-weight:600;min-height:30px;}
+QLineEdit,QPlainTextEdit,QTextBrowser,QTableView,QComboBox {background:white;border:1px solid #ccd7e6;border-radius:7px;padding:7px;}
+QHeaderView::section {background:#e5edf8;border:0;padding:8px;}
+QTabWidget::pane {border:0;} QProgressBar {border:1px solid #c6d4e7;border-radius:5px;text-align:center;}
+QProgressBar::chunk {background:#377cda;} QCheckBox {spacing:8px;padding:8px;}
 """
 
 
@@ -153,11 +148,16 @@ class MainWindow(QMainWindow):
         title = QLabel("OpenFoneRecover")
         title.setObjectName("hero")
         layout.addWidget(title)
-        subtitle = QLabel("CONNECTED DEVICES  /  BACKUP FILE EXPORT  /  CLEAR LIMITATIONS")
+        subtitle = QLabel("DEVICE CHECK  •  LOCAL FIRMWARE  •  EXPLICIT CONFIRMATION")
         subtitle.setObjectName("subtitle")
         layout.addWidget(subtitle)
         self.tabs = QTabWidget()
-        layout.addWidget(self.tabs, 1)
+        body=QHBoxLayout();sidebar=QVBoxLayout();body.addLayout(sidebar);body.addWidget(self.tabs,1);layout.addLayout(body,1)
+        self.tabs.tabBar().hide()
+        self.navigation={}
+        for label,index in [('Home',0),('Detect device',1),('Firmware',4),('Activation',6),('Backups',2),('Compatibility',6),('Guidance',3),('About',5)]:
+            button=QPushButton(label);button.setMinimumWidth(145);button.clicked.connect(lambda checked=False,i=index,name=label:self.open_services('compatibility' if name=='Compatibility' else 'activation') if i==6 else self.tabs.setCurrentIndex(i));sidebar.addWidget(button);self.navigation[label]=button
+        sidebar.addStretch()
         self._devices_tab()
         self._backups_tab()
         self._planner_tab()
@@ -169,7 +169,7 @@ class MainWindow(QMainWindow):
         self.services_view=ServicesView(self);self.tabs.addTab(self.services_view,"Activation & compatibility")
         from .no_backup_gui import NoBackupView
         self.no_backup_view = NoBackupView(self)
-        self.tabs.insertTab(0, self.no_backup_view, "No Backup Recovery")
+        self.tabs.insertTab(0, self.no_backup_view, "Home")
         self.tabs.setCurrentIndex(0)
         bottom = QHBoxLayout()
         self.status = QLabel("Ready — read-only by default; experimental ERASE requires separate confirmation")
@@ -188,6 +188,9 @@ class MainWindow(QMainWindow):
         layout.addWidget(QLabel(f"v{__version__}  •  {platform.system()}  •  Local processing; no telemetry  •  No universal bypass"))
         if auto_refresh:
             self.refresh_devices()
+
+    def open_services(self,kind):
+        self.services_view.show_mode(kind);self.tabs.setCurrentWidget(self.services_view)
 
     def _devices_tab(self):
         page = QWidget()
@@ -301,7 +304,7 @@ class MainWindow(QMainWindow):
                           "Uses Qt / PySide6 / Shiboken 6.10.3, Copyright The Qt Company Ltd. and contributors, under LGPLv3.\n" +
                           "Shared libraries are replaceable; modification and reverse engineering for debugging such modifications are permitted.\n" +
                           "See THIRD_PARTY_NOTICES.md, LICENSES and SOURCE-ACCESS.md in the Windows bundle for licenses, source and rebuilding instructions.\n" +
-                          "No physical iPhone was tested. Windows-native CI evidence and installer status are recorded in GitHub Actions; see docs/WINDOWS-v0.7.md.")
+                          "No physical iPhone was tested. Windows-native CI evidence and installer status are recorded in GitHub Actions; see docs/WINDOWS-v0.8.md.")
         l.addWidget(text)
         self.tabs.addTab(page, "Capabilities & ownership recovery")
 
@@ -378,6 +381,8 @@ class MainWindow(QMainWindow):
     def _receive(self, result):
         if self._kind.startswith("activation "):
             self.services_view.receive(self._kind,result)
+        elif self._kind == "firmware device check":
+            self.firmware_view.receive_devices(result)
         elif self._kind == "erase preparation":
             self.firmware_view.receive_backend(result)
         elif self._kind == "erase execution":
@@ -446,6 +451,7 @@ class MainWindow(QMainWindow):
             worker.deleteLater()
         if self._close_requested:
             self.close()
+        else:self.firmware_view.after_idle()
 
     @Slot()
     def cancel_operation(self):

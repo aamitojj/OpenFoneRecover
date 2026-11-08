@@ -58,3 +58,6 @@ Review exact third-party terms before commercial redistribution. This is not leg
 
 ## v0.7 optional native distribution
 Source-reviewed official libimobiledevice stack, GPL/LGPL programs/libraries in separate native-tools directory only when CI bundling succeeds. Per-project licence texts and matching native-corresponding-source.zip must accompany binaries. Exact pins/patches/build recipe: packaging/native and docs/OPERATIONS-v0.7.md. No jailbreak or proprietary Apple driver code included.
+
+## v0.8
+v0.8 includes source-pinned libimobiledevice ideviceenterrecovery (LGPL2.1+) as sixth separate native program. Exact existing full libimobiledevice source archive and licence already supplied in matching native-corresponding-source.zip; no new proprietary code.

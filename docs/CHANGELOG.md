@@ -75,3 +75,6 @@ sections below are historical. See docs/VALIDATION-v0.5.md for exact evidence.
 
 ## 0.7.0 experimental
 Added normal activation diagnostic/retry transaction, explicit signed downgrade ERASE, documentary host/build-bounded jailbreak checker, carrier uncertainty and fixed CLI examples. Reviewed TLS-secure native build recipe. No physical operations tested.
+
+## v0.8
+0.8.0: Home cards/sidebar, visible local firmware wizard, automatic non-destructive checks, recovery selection and normal hardware-field fixes, guarded normal-to-Recovery, actionable connection guidance, real installed no-device/outside-source/space/PATH smokes.

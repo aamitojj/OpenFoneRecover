@@ -1,70 +1,55 @@
-# OpenFoneRecover v0.7 — experimental Device Recovery
+# OpenFoneRecover v0.8 — simple Device Recovery
 
-Original desktop app with seven modern dark views: read-only detection, firmware
-inspection, backup-file export, and guarded optional Apple-authorized operations.
-**Not universal unlocking, unsigned downgrade, or validated hardware repair.**
+Original Home feature cards: **Detect Device**, **Install / Downgrade Firmware**,
+**Activation**, **Backups**, **Compatibility**. No universal unlocking claims.
 
-## New in v0.7
-- Activation status: actual exposed `ActivationState` via read-only
-  `ideviceinfo -u selectedUDID -s -x`; no auto-pairing. Unavailable stays unknown.
-- Real normal activation retry adapter: separate target-specific Apple-data
-  consent, fresh observation, reviewed TLS-validating native build, fixed batch
-  invocation and status readback. No passwords/custom servers/tickets/force flags.
-- **Downgrade (Erase)** uses the real targeted restore executor, never a mock
-  success button. Exact observed recovery/DFU identity, matching stock IPSW,
-  full-file rehash, modern reviewed backend and separate typed irreversible-loss
-  confirmation remain mandatory. Apple must authorize the older firmware at
-  runtime. Signing/SEP/baseband/secure boot can refuse it. No unsigned bypass.
-- Offline jailbreak **compatibility checker only** with source/date, strict
-  product/chip/iOS/build/host boundaries and stale/unknown states. No exploit,
-  jailbreak binary, download or executor. Windows is not assumed supported.
-- Carrier guidance never interprets SIM Ready as carrier-unlocked. Only your
-  carrier authorizes carrier unlock; account locks and MDM remain separate.
-- Fixed CLI examples, not an arbitrary terminal or shell command launcher.
+## Firmware: four clear steps
+1. **Choose Firmware**: local stock .ipsw, automatically inspected/hashed in a
+   background worker. No automatic download or device operation.
+2. **Check Device**: actual USB/Recovery observations, actionable connection
+   guidance. Select the exact target if more than one is present. PnP is not trust.
+3. Explicitly choose **ERASE workflow**, then review the separately typed
+   device/build/hash-specific loss confirmation. Keep is inspection-only: no
+   validated preserving update exists, and it never falls back to erase.
+4. **Install** invokes the real signed native restore backend after all checks.
+   For a normal phone exposing exact UDID/ECID/board/chip, the same confirmation
+   can authorize source-reviewed automatic Recovery entry, bounded same-ECID wait,
+   fresh validation and restore. Missing identity/trust/driver access means clear
+   manual Recovery guidance, not invented automatic success.
 
-**Keep My Data remains default and cannot execute:** reviewed upstream update
-may fall back to erase. Downgrade mode requires explicit Erase selection; mode
-selection/file inspection/preparation never starts a restore. User acceptance of
-loss during development is NOT runtime consent to erase an actual phone.
+Older firmware must match exact hardware and be authorized by Apple at runtime.
+No unsigned/custom-firmware boot or account-lock removal. Native restore handles
+normal reboot protocol; exit0 does not prove the phone booted or activated.
+No physical phone/real IPSW was tested. Operation tests use injected mocks.
 
-## Native prerequisites and distribution
+## What's fixed / what's unknown
+Recovery target selection, lost normal hardware fields, misleading always-BLOCKED
+status and hidden erase workflow were confirmed v0.7 faults. v0.8 adds simpler
+human summaries/optional advanced details and strict frozen-path/space/PATH/no-device
+Windows smokes. No specific user-PC backend-path failure has been established.
+We still need its exact error/model/Windows version to diagnose that PC.
+See [audit, primary source and safety](docs/OPERATIONS-v0.8.md).
 
-Upstream activation/TSS sources disable TLS checks; TSS also has HTTP fallbacks.
-v0.7 rejects an unpatched PATH-only execution backend. A pinned official-source
-Windows build recipe enables TLS/hostname verification and Windows native CA
-trust, disables activation redirects, bounds requests, and removes HTTP TSS
-fallbacks. No proprietary drivers or random binary bundles are redistributed.
-Native build and app installer have separate CI evidence. A release is **NOT
-turnkey for activation/restore unless its verified runtime report explicitly says
-`native_restore_backend_bundled: true`**. Otherwise install the reviewed stack
-from its successful build using documented recipe; ordinary unpatched tools do
-not satisfy the execution gate. Drivers/USB/trust remain external prerequisites.
-See [research and operation contract](docs/OPERATIONS-v0.7.md) and
-[Windows evidence](docs/WINDOWS-v0.7.md). Missing tools yield errors, not success.
+Read-only detection/firmware checks require no backup; erasing without a usable
+backup may destroy the only copy. Activation status is not Activation Lock.
+Activation retry remains normal Apple workflow with separate data-transfer consent.
+Carrier/MDM/SIM ownership actions stay guidance. Jailbreak feature is a sourced
+compatibility CHECKER ONLY. Existing unencrypted backup inventory/search/export
+retains source/path protections; no encryption cracking or raw flash recovery.
 
-Existing read-only detection, bounded ZIP/plist inspection/streaming hash,
-manual-vs-observed firmware compatibility and backup inventory/search/export
-remain functional. USB enumeration never proves lock status or data access.
-No backup needed for detection/inspection; no backup means erase can destroy the
-only data copy. Activation Lock may remain after any restore.
-
-## Source / CLI
-Python 3.11+, optional GUI `python -m pip install ".[gui]"`;
-`python -m openfonerecover gui`. Use `python -m openfonerecover --help`.
-Read-only: `devices`, `activation-status --udid ...`, `carrier-guidance`,
-`jailbreak-check`, `firmware-inspect FILE.ipsw`.
-Separate transactions: `activation-prepare` / `activation-run`,
-`restore-prepare` / `restore-run`, `downgrade-prepare` / `downgrade-run`.
-Run commands require separate interactive consent; no unattended --yes.
-No credentials, arbitrary shell, automatic downloads or telemetry.
+## Windows and source
+Genuine unsigned per-user Inno installer; compatible Apple Devices/iTunes/USB
+service/driver/trust prerequisites remain external. No automatic driver changes
+or security weakening. Reviewed native tools use ofr-tls-apple-2, verified hashes,
+TLS/hostname/Windows CA checks and no HTTP TSS fallback. Matching complete native
+source ZIP accompanies each native binary release. Verify the actual release's
+runtime/CI evidence, not just a recipe or mock tests.
 
 Private repo: https://github.com/aamitojj/OpenFoneRecover
-Windows workflow: https://github.com/aamitojj/OpenFoneRecover/actions/workflows/windows.yml
-Unsigned per-user Inno installer. No driver/security-setting changes.
-All development device-operation tests are mocks. No phone, real IPSW,
-activation, restore or jailbreak was tested. Backend exit0 is not verified repair.
-
+Python3.11+: `python -m pip install ".[gui]"`; `python -m openfonerecover gui`.
+CLI fixed commands remain available via `python -m openfonerecover --help`.
+GUI v0.8 additionally supports the guarded normal-to-Recovery transaction.
 Tests: `QT_QPA_PLATFORM=offscreen python -W error::ResourceWarning -m unittest discover -s tests -v`.
-MIT original app; replaceable Qt/PySide/Shiboken LGPL shared libraries, Python/
-PyInstaller notices and corresponding sources/rebuild materials in payload.
-Native tools GPL/LGPL sources must accompany binaries; see THIRD_PARTY_NOTICES.md.
+[Windows validation](docs/WINDOWS-v0.8.md); [licences](THIRD_PARTY_NOTICES.md).
+Original app MIT. Replaceable Qt/LGPL libraries and full corresponding native
+sources/notices/build instructions supplied; no proprietary Apple drivers.

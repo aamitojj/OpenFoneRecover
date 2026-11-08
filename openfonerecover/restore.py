@@ -38,7 +38,7 @@ def file_hash(path):
 def tool(name):
     from .runtime import optional_tool
     value=optional_tool(name)
-    if value is None:raise RestoreError('Install trusted current upstream '+name+' on PATH; it is NOT bundled. See docs/RESTORE-v0.6.md')
+    if value is None:raise RestoreError('Install trusted current upstream '+name+' unavailable: reinstall the matching complete bundle or install reviewed tools for source use. See docs/OPERATIONS-v0.8.md')
     path=Path(value).resolve(strict=True)
     if not path.is_file():raise RestoreError('Backend is not a regular executable file')
     if os.name=='nt':

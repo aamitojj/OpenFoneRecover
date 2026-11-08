@@ -82,6 +82,9 @@ def native_discover(cancel=None) -> dict:
                                     metadata=sanitize_metadata(info),
                                     metadata_provenance="Returned fields from ideviceinfo -s -x; absent values unknown; identifiers redacted; no lock-state diagnosis",
                                     identity_status="available" if product else "partial")
+                        for key,source in (('ecid','UniqueChipID'),('chip_id','ChipID'),('board_id','BoardId')):
+                            value=info.get(source)
+                            if isinstance(value,int) and not isinstance(value,bool) and 0<=value<2**64:item[key]=value
                         if product:
                             item["label"] = product  # No guessed marketing-name table.
                         item["detail"] = "Read-only device metadata returned; trust/protected data access not verified"

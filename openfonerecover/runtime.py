@@ -5,4 +5,7 @@ import os,shutil,sys
 def optional_tool(name):
     base=Path(sys.executable).resolve().parent if getattr(sys,'frozen',False) else Path(__file__).resolve().parent.parent
     path=base/'native-tools'/(name+'.exe')
-    return str(path) if os.name=='nt' and path.is_file() else shutil.which(name)
+    if sys.platform=='win32':
+        if path.is_file():return str(path)
+        if (base/'native-tools'/'PROVENANCE.json').is_file():return None # damaged bundle: do not silently select PATH tools
+    return shutil.which(name)

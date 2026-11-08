@@ -27,11 +27,18 @@ def main():
             from openfonerecover.restore import probe_backend,read_tool
             restore=probe_backend() # safe --version/--help only, NEVER device lookup
             expected=json.loads((native_directory()/'PROVENANCE.json').read_text())['versions']
-            for name in ('ideviceinfo','idevice_id','irecovery','idevicerestore','ideviceactivation'):
+            for name in ('ideviceinfo','idevice_id','irecovery','idevicerestore','ideviceactivation','ideviceenterrecovery'):
                 result=read_tool([str(native_directory()/(name+'.exe')),'--version'],8)
                 if result.returncode or result.stdout.strip()!=expected[name]:raise RuntimeError('Installed native version probe mismatch: '+name)
                 versions[name]=result.stdout.strip()
-        report={'version':__version__,'platform':sys.platform,'gui_constructed_rendered':True,'tabs':7,'synthetic_preflight':True,'device_operations':False,'physical_device_tested':False,'experimental_erase_controls_constructed':True,'native_restore_backend_bundled':bundled,'activation_controls_constructed':hasattr(window,'services_view'),'device_query_performed':False,'native_version_observations':versions,'native_security_profile':'ofr-tls-apple-2' if bundled else None,'native_tools_hashes_verified':len(native.files) if bundled else 0}
+        queries={}
+        if bundled:
+            from openfonerecover.devices import discover
+            from openfonerecover.recovery_info import query_recovery
+            visible=discover();recovery=query_recovery()
+            if visible.get('devices') or recovery.get('observation'):raise RuntimeError('CI unexpectedly observes a device; refusing test assumptions')
+            queries={'normal_status':visible.get('native',visible)['status'],'pnp_status':visible.get('pnp',{}).get('status','not queried'),'recovery_status':recovery['status'],'device_count':0,'query_commands':['idevice_id -l','irecovery -q'],'pairing_or_mode_change':False}
+        report={'version':__version__,'platform':sys.platform,'gui_constructed_rendered':True,'tabs':7,'synthetic_preflight':True,'device_operations':False,'physical_device_tested':False,'experimental_erase_controls_constructed':True,'native_restore_backend_bundled':bundled,'activation_controls_constructed':hasattr(window,'services_view'),'device_query_performed':bundled,'read_only_no_device_queries':queries,'cwd_contains_spaces':' ' in str(Path.cwd()),'source_checkout_visible':(Path.cwd()/'.git').exists(),'native_version_observations':versions,'native_security_profile':'ofr-tls-apple-2' if bundled else None,'native_tools_hashes_verified':len(native.files) if bundled else 0}
         window.close();app.processEvents()
         Path(sys.argv[2]).write_text(json.dumps(report,indent=2));return 0
     from openfonerecover.gui import run

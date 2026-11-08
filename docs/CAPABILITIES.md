@@ -18,3 +18,6 @@ safety limits; VALIDATION-v0.6.md for mocked vs actual Windows evidence.
 
 ## v0.7 supersedes historical active-operation entries
 Activation status and normal Apple retry adapter implemented; secure reviewed native stack required. Explicit downgrade ERASE uses real targeted backend with runtime confirmation and Apple authorization pending. Keep update disabled. Jailbreak is documentation-only checker, never executor. Carrier lock remains UNKNOWN except owner official Settings/carrier check. Native bundling requires actual CI runtime evidence; see WINDOWS-v0.7.md.
+
+## v0.8
+v0.8 adds a simple firmware wizard and guarded normal-to-Recovery transition (exact observed identity + separate entry/erase consent). Read-only checks auto-prepare; no unsigned boot. Boot/phone usability remains UNKNOWN after backend exit without observation.

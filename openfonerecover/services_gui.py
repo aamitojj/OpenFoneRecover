@@ -15,7 +15,7 @@ class ServicesView(QWidget):
         self.run_button=QPushButton('Confirm Apple data transfer and retry activation…');self.run_button.setEnabled(False);self.run_button.clicked.connect(self.run);layout.addWidget(self.run_button)
         form=QFormLayout();self.product=QLineEdit();self.chip=QLineEdit();self.ios=QLineEdit();self.build=QLineEdit()
         for name,field in [('Checker ProductType (observed or user-reported)',self.product),('Exact chip ID (explicit 0x hex)',self.chip),('Exact stable iOS version',self.ios),('Exact build (unknown/beta stays unknown)',self.build)]:form.addRow(name,field)
-        self.host_os=QComboBox();self.host_os.addItems(['Windows','Linux','Darwin','on-device','WSL','unknown']);self.host_os.setCurrentText(platform.system());form.addRow('Checker host platform',self.host_os)
+        self.checker_form=form;self.host_os=QComboBox();self.host_os.addItems(['Windows','Linux','Darwin','on-device','WSL','unknown']);self.host_os.setCurrentText(platform.system());form.addRow('Checker host platform',self.host_os)
         self.mode=QComboBox();self.mode.addItems(['unknown','normal','recovery','dfu']);form.addRow('Mode (user-described unless observed)',self.mode);layout.addLayout(form)
         self.check_button=QPushButton('Check documented jailbreak compatibility ONLY — no downloads/run');self.check_button.clicked.connect(self.check);layout.addWidget(self.check_button)
         self.output=QPlainTextEdit();self.output.setReadOnly(True);self.output.document().setMaximumBlockCount(500);layout.addWidget(self.output,1)
@@ -71,3 +71,12 @@ class ServicesView(QWidget):
         self.devices.setEnabled(not value)
         for button in (self.status_button,self.prepare_button,self.check_button):button.setEnabled(not value)
         self.run_button.setEnabled(not value and self.session is not None and not self.session.consumed)
+
+    def show_mode(self,kind):
+        compatibility=kind=='compatibility'
+        for widget in (self.devices,self.status_button,self.prepare_button,self.run_button):widget.setVisible(not compatibility)
+        for widget in (self.product,self.chip,self.ios,self.build,self.host_os,self.mode):
+            widget.setVisible(compatibility)
+            label=self.checker_form.labelForField(widget)
+            if label:label.setVisible(compatibility)
+        self.check_button.setVisible(compatibility)
