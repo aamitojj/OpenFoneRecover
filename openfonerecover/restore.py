@@ -36,7 +36,8 @@ def file_hash(path):
     return h.hexdigest()
 
 def tool(name):
-    value=shutil.which(name)
+    from .runtime import optional_tool
+    value=optional_tool(name)
     if value is None:raise RestoreError('Install trusted current upstream '+name+' on PATH; it is NOT bundled. See docs/RESTORE-v0.6.md')
     path=Path(value).resolve(strict=True)
     if not path.is_file():raise RestoreError('Backend is not a regular executable file')
@@ -58,8 +59,17 @@ class Backend:
     query_path: str
     query_sha256: str
     source_review: str = UPSTREAM
+    native_files: tuple = ()
+    native_directory: str = ''
 
-def probe_backend():
+def verify_secure_stack():
+    from .activation import probe_activation
+    approved=probe_activation()
+    if Path(tool('idevicerestore')).resolve().parent!=Path(approved.directory).resolve():raise RestoreError('Restore requires reviewed TLS-verifying native stack, not unpatched PATH backend')
+    return approved
+
+def probe_backend(*,verify_profile=None):
+    approved=(verify_profile or verify_secure_stack)()
     path=tool('idevicerestore');query=tool('irecovery')
     digest=file_hash(path);qdigest=file_hash(query)
     version=read_tool([path,'--version'],timeout=8)
@@ -73,7 +83,7 @@ def probe_backend():
     if any(not re.search(re.escape(flag)+r'(?=[ =\t\n])',help_result.stdout) for flag in REQUIRED):
         raise RestoreError('Backend lacks source-reviewed required flags; no compatibility guessing')
     if file_hash(path)!=digest or file_hash(query)!=qdigest:raise RestoreError('Tool changed during capability check')
-    return Backend(path,digest,text,query,qdigest)
+    return Backend(path,digest,text,query,qdigest,native_files=approved.files if approved else (),native_directory=approved.directory if approved else '')
 
 def read_tool(argv, timeout):
     try:return _run(argv,timeout=timeout)
@@ -131,6 +141,8 @@ class EraseSession:
     mode: str
     created: float
     session_id: str = field(default_factory=lambda:uuid.uuid4().hex)
+    intent: str = 'erase-restore'
+    version_context: tuple = ()
     consumed: bool = False
     lock: object = field(default_factory=Lock,repr=False)
 
@@ -143,14 +155,14 @@ class Consent:
 def binding(session):
     p=session.plan
     # Binding includes private identity in-memory; only its digest is retained in consent.
-    values=repr((p.firmware,p.target,p.target.identifier,p.preference,p.backup,session.backend,session.mode,session.session_id))
+    values=repr((p.firmware,p.target,p.target.identifier,p.preference,p.backup,session.backend,session.mode,session.session_id,session.intent,session.version_context))
     return hashlib.sha256(values.encode()).hexdigest()
 
 def confirmation_text(session):
     p=session.plan
-    return ('ERASE '+p.target.product_type+' ECID '+canonical_ecid(p.target.identifier)+
+    return (('DOWNGRADE ERASE ' if session.intent=='downgrade-erase' else 'ERASE ')+p.target.product_type+' ECID '+canonical_ecid(p.target.identifier)+
         ' BUILD '+p.firmware.build_version+' SHA256 '+p.firmware.sha256+
-        ' I ACCEPT IRREVERSIBLE DATA LOSS WITHOUT A BACKUP; ACTIVATION LOCK MAY REMAIN')
+        ' I ACCEPT IRREVERSIBLE DATA LOSS WITHOUT A BACKUP; ACTIVATION LOCK MAY REMAIN'+(' CURRENT VERSION CONTEXT '+repr(session.version_context) if session.intent=='downgrade-erase' else ''))
 
 def consent_for(session,typed_text):
     if session.consumed or time.monotonic()-session.created>300:raise RestoreError('Session expired/consumed; prepare again')
@@ -225,6 +237,7 @@ def execute_erase(session,consent,cancel=None,on_event=None,*,runner=None,observ
         session.consumed=True  # Any attempt consumes consent, including failed revalidation.
     if consent is None or consent.session_id!=session.session_id or consent.binding!=binding(session):raise RestoreError('Missing/stale/wrong-session consent')
     if time.monotonic()-consent.created>300 or time.monotonic()-session.created>300:raise RestoreError('Consent expired; prepare/confirm again')
+    if session.intent not in ('erase-restore','downgrade-erase'):raise RestoreError('Unreviewed operation intent')
     _eligible(session.plan)
     emit('Revalidating full firmware metadata/hash; no device change yet')
     validate_prepared(session.plan,cancel)
@@ -232,6 +245,8 @@ def execute_erase(session,consent,cancel=None,on_event=None,*,runner=None,observ
     hash_fn=hasher or file_hash
     if hash_fn(session.backend.path)!=session.backend.sha256 or hash_fn(session.backend.query_path)!=session.backend.query_sha256:
         raise RestoreError('Installed tools changed; discard consent and prepare again')
+    for name,digest in session.backend.native_files:
+        if hash_fn(Path(session.backend.native_directory)/name)!=digest:raise RestoreError('Native DLL/tool changed; consent invalidated')
     actual,mode=(observer or observe_target)(session.plan.target.identifier,session.backend)
     if _target_tuple(actual)!=_target_tuple(session.plan.target) or mode!=session.mode:raise RestoreError('Fresh target/mode differs; consent invalidated')
     if cancel and cancel.is_set():raise RestoreError('Cancelled before process launch')
@@ -249,7 +264,7 @@ def execute_erase(session,consent,cancel=None,on_event=None,*,runner=None,observ
         except Exception:pass
     code=(runner or run_backend)(argv,event)
     return {'status':'BACKEND_COMPLETED' if code==0 else 'BACKEND_FAILED','returncode':code,
-        'operation':'erase','device_changes_attempted':True,'phone_usability':'NOT VERIFIED',
+        'operation':session.intent,'version_context':dict(session.version_context),'device_changes_attempted':True,'phone_usability':'NOT VERIFIED',
         'activation_lock':'MAY REMAIN','signing':'Handled by upstream normal Apple authorization, not independently verified by this app',
         'events':list(events),'notice':'Exit 0 means backend completion only, not guaranteed repair, activation or data recovery'}
 

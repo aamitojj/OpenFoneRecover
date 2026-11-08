@@ -5,6 +5,7 @@ from pathlib import Path
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QFormLayout, QLineEdit,
     QLabel, QPushButton, QComboBox, QPlainTextEdit, QFileDialog, QInputDialog)
 from PySide6.QtCore import Qt
+from .downgrade import prepare_downgrade
 from .restore import prepare_erase,consent_for,confirmation_text,execute_erase
 from .firmware import (DeviceIdentity, number, inspect_ipsw, prepare_recovery,
                        validate_prepared, EXECUTION_BLOCKERS, SOURCES)
@@ -12,7 +13,7 @@ from .firmware import (DeviceIdentity, number, inspect_ipsw, prepare_recovery,
 class FirmwareView(QWidget):
     def __init__(self, host):
         super().__init__(host)
-        self.host = host; self.revision = 0; self.plan = None; self.erase_session = None
+        self.host = host; self.revision = 0; self.plan = None; self.erase_session = None;self.current_observation=None
         layout = QVBoxLayout(self)
         notice = QLabel('Device Recovery — inspect/prepare without changing a device. EXPERIMENTAL signed ERASE execution requires optional current tools, fresh exact identity and separate irreversible-loss confirmation. Hardware NOT tested.')
         notice.setWordWrap(True); layout.addWidget(notice)
@@ -30,10 +31,14 @@ class FirmwareView(QWidget):
         self.backup = QComboBox()
         for label,value in [('Unknown / not confirmed','unknown'),('Usable backup confirmed','yes'),('No usable backup','no')]: self.backup.addItem(label,value)
         form.addRow('Data preference',self.preference);form.addRow('Backup status (user-described)',self.backup)
+        self.operation_mode=QComboBox();self.operation_mode.addItem('Signed ERASE restore','erase');self.operation_mode.addItem('DOWNGRADE MODE — data will be erased, Apple authorization pending','downgrade')
+        self.current_ios=QLineEdit();self.current_ios.setPlaceholderText('Optional USER-REPORTED current iOS; unknown in recovery/DFU')
+        form.addRow('Operation intent (never changes Keep automatically)',self.operation_mode);form.addRow('Unverified current iOS context',self.current_ios)
         layout.addLayout(form)
         self.target.currentIndexChanged.connect(self.target_changed)
         self.preference.currentIndexChanged.connect(self.invalidate);self.backup.currentIndexChanged.connect(self.invalidate)
         self.path.textChanged.connect(self.invalidate)
+        self.operation_mode.currentIndexChanged.connect(self.invalidate);self.current_ios.textChanged.connect(self.invalidate)
         self.inspect_button = QPushButton('Inspect + hash + prepare LOCAL preflight (no device action)')
         self.inspect_button.clicked.connect(self.prepare);layout.addWidget(self.inspect_button)
         self.recheck_button = QPushButton('Recheck prepared file binding (rehash; still NO execution)')
@@ -82,7 +87,7 @@ class FirmwareView(QWidget):
         if name:self.path.setText(name)
 
     def busy(self,value):
-        for widget in (self.target,self.preference,self.backup,self.product,self.board,self.chip,self.board_id):widget.setEnabled(not value)
+        for widget in (self.operation_mode,self.current_ios,self.target,self.preference,self.backup,self.product,self.board,self.chip,self.board_id):widget.setEnabled(not value)
         if not value and self.target.currentData() is not None:
             for widget in (self.product,self.board,self.chip,self.board_id):widget.setEnabled(False)
         self.backend_button.setEnabled(not value and self.plan is not None and self.plan.preference=='erase')
@@ -129,13 +134,15 @@ class FirmwareView(QWidget):
         if self.plan is None:return False
         self.erase_session=None;self.execute_button.setEnabled(False)
         plan=self.plan;revision=self.revision
-        return self.host._start('erase preparation',lambda cancel,progress:(revision,prepare_erase(plan,cancel)))
+        downgrade=self.operation_mode.currentData()=='downgrade';current=self.current_ios.text().strip()
+        return self.host._start('erase preparation',lambda cancel,progress:(revision,prepare_downgrade(plan,current,'user-entered' if current else 'unknown',cancel,evidence=self.current_observation) if downgrade else prepare_erase(plan,cancel)))
 
     def receive_backend(self,result):
         revision,session=result
         if revision!=self.revision:return
         self.erase_session=session;self.plan=session.plan
         self.output.appendPlainText('\nEXPERIMENTAL ERASE SESSION PREPARED (5 minutes). NO erase yet.\nBackend: '+session.backend.version+'\nBackend SHA256: '+session.backend.sha256+'\nFresh exact recovery identity checked. Apple authorization still UNKNOWN; performed by backend only if run.\nA later independent explicit confirmation is required. Activation Lock may remain.')
+        if session.intent=='downgrade-erase':self.output.appendPlainText('DOWNGRADE MODE: '+json.dumps(dict(session.version_context))+'\nNo signed/downgrade guarantee; backend Apple signing/SEP/baseband authorization may refuse.')
         self.host.status.setText('Erase session prepared — NOT executed. Separate explicit confirmation required.')
 
     def confirm_erase(self):
@@ -157,3 +164,7 @@ class FirmwareView(QWidget):
         self.erase_session=None
         self.output.appendPlainText('\n'+json.dumps(result,indent=2))
         self.host.status.setText(result['status']+' — backend exit only; phone usability/activation NOT VERIFIED')
+
+    def set_current_observation(self,observation):
+        self.current_ios.setText(observation.version)
+        self.current_observation=observation

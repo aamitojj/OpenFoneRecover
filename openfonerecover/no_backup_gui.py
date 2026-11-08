@@ -28,7 +28,7 @@ class NoBackupView(QWidget):
         self.details.setPlainText(result['notice']+'\n\n'+normal.get('detail','')+'\n\n'+'\n\n'.join(device_summary(r) for r in rows))
         observation=recovery.get('observation')
         if observation:self.details.appendPlainText('\nSeparate recovery observation: '+observation['mode']+' / '+(observation.get('product_type') or 'model unknown')+'\nNot associated with normal USB rows; identifiers not displayed here.')
-        self.host.device_model.replace(rows);self.host.firmware_view.set_devices(rows)
+        self.host.device_model.replace(rows);self.host.firmware_view.set_devices(rows);self.host.services_view.set_devices(rows)
         if observation:self.host.firmware_view.add_recovery(observation)
         self.host.status.setText('Read-only scan completed — no backup, pairing, mode switch, erase or repair performed')
     def guidance(self):

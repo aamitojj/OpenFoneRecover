@@ -56,3 +56,6 @@ This source and installation information travels with the binary bundle, not mer
 an unfulfilled promise to obtain it later. Keep it and all notices when redistributing.
 Redistributors must review their exact final combination, changes and obligations;
 this is an engineering compliance record, not a legal opinion.
+
+## v0.7 native source access
+If native runtime is bundled, release MUST additionally provide native-corresponding-source.zip (exact upstream tarballs, modified files, recipe, matching official MSYS2 DLL package source archives). Binary source-access notice points to private v0.7 release; distribute source equivalently with any redistributed binaries. Missing sources gate bundle creation.

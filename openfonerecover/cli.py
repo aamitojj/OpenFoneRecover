@@ -48,24 +48,54 @@ def main(argv=None) -> int:
     p.add_argument("--preference", choices=["keep", "erase"], default="keep")
     p.add_argument("--backup", choices=["yes", "no", "unknown"], default="unknown")
     sub.add_parser("recovery-execute", help="Explicitly DISABLED; always fails without invoking any backend")
-    for command in ('restore-prepare','restore-run'):
+    for command in ('restore-prepare','restore-run','downgrade-prepare','downgrade-run'):
         p=sub.add_parser(command,help='Experimental signed ERASE session; run requires separate interactive confirmation')
         p.add_argument('ipsw');p.add_argument('--ecid',required=True,help='Explicit 0x ECID of the selected Recovery/DFU device; always verified by fresh read-only observation')
         p.add_argument('--backup',choices=['yes','no','unknown'],default='unknown')
+        p.add_argument('--current-ios',default='',help='Optional USER-REPORTED current iOS for downgrade context; never an observed fact')
+    for command in ('activation-status','activation-prepare','activation-run'):
+        p=sub.add_parser(command,help='Normal Apple activation diagnostics/retry; run requires separate data-transfer consent')
+        p.add_argument('--udid',required=True)
+    sub.add_parser('carrier-guidance',help='Official carrier/SIM/MDM distinctions; no unlock requests')
+    p=sub.add_parser('jailbreak-check',help='Offline documented compatibility checker ONLY; no exploit execution')
+    for option in ('product','chip','ios','build','host','mode'):p.add_argument('--'+option,default='')
     sub.add_parser("capabilities")
     sub.add_parser("gui")
     p = sub.add_parser("fixture", help="Generate clearly synthetic test data in a NEW directory")
     p.add_argument("output")
     args = parser.parse_args(argv)
     try:
-        if args.command in ('restore-prepare','restore-run'):
+        if args.command=='activation-status':
+            from .activation import diagnostics
+            data=diagnostics(args.udid)
+        elif args.command in ('activation-prepare','activation-run'):
+            from .activation import prepare_activation,activation_phrase,activation_consent,execute_activation
+            if args.command=='activation-run' and not sys.stdin.isatty():raise ValueError('Interactive terminal and separate Apple-data consent required')
+            session=prepare_activation(args.udid)
+            if args.command=='activation-prepare':data={'status':'PREPARED_NOT_EXECUTED','target':session.target.public(),'backend':session.backend.version,'notice':'Separate normal Apple data-transfer consent still required'}
+            else:
+                print('Device activation data will be sent to Apple. No account bypass or credentials collected. Type exactly:\n'+activation_phrase(session),file=sys.stderr)
+                data=execute_activation(session,activation_consent(session,input('Acknowledgement: ')))
+                print(json.dumps(data,indent=2));return 0 if data['status']=='ACTIVATED_REPORTED_AFTER_RETRY' else 3
+        elif args.command=='carrier-guidance':
+            from .activation import carrier_guidance
+            data=carrier_guidance()
+        elif args.command=='jailbreak-check':
+            from .jailbreak import check_compatibility
+            try:chip=int(args.chip,16) if args.chip.startswith('0x') else None
+            except ValueError:chip=None
+            data=check_compatibility(args.product,chip,args.ios,args.build,args.host,args.mode)
+        elif args.command in ('restore-prepare','restore-run','downgrade-prepare','downgrade-run'):
             from .restore import probe_backend,observe_target,prepare_erase,confirmation_text,consent_for,execute_erase,canonical_ecid
-            if args.command=='restore-run' and not sys.stdin.isatty():raise ValueError('Interactive terminal required for separate destructive consent; no --yes or stdin piping')
+            if args.command.endswith('-run') and not sys.stdin.isatty():raise ValueError('Interactive terminal required for separate destructive consent; no --yes or stdin piping')
             backend=probe_backend();target,mode=observe_target(canonical_ecid(args.ecid),backend)
             plan=prepare_recovery(inspect_ipsw(args.ipsw),target,'erase',args.backup)
-            session=prepare_erase(plan,probe=lambda:backend)
-            if args.command=='restore-prepare':
-                data={'status':'PREPARED_NOT_EXECUTED','notice':'In-memory session only; restore-run must independently reprepare and confirm. Apple authorization UNKNOWN. Optional tools not bundled.','backend_version':backend.version,'backend_sha256':backend.sha256,'plan':plan.summary()}
+            if args.command.startswith('downgrade-'):
+                from .downgrade import prepare_downgrade
+                session=prepare_downgrade(plan,args.current_ios,'user-entered' if args.current_ios else 'unknown',probe=lambda:backend)
+            else:session=prepare_erase(plan,probe=lambda:backend)
+            if args.command.endswith('-prepare'):
+                data={'status':'PREPARED_NOT_EXECUTED','notice':'In-memory session only; restore-run must independently reprepare and confirm. Apple authorization UNKNOWN. Optional tools not bundled.','backend_version':backend.version,'backend_sha256':backend.sha256,'operation':session.intent,'current_version_context':dict(session.version_context),'plan':plan.summary()}
             else:
                 print('REAL ERASE: irreversible loss, possibly no backup. Activation Lock may remain. No repair guarantee. Do not unplug/force-close.\nSelected firmware: '+plan.firmware.path+'\nType EXACT acknowledgement:\n'+confirmation_text(session),file=sys.stderr)
                 consent=consent_for(session,input('Acknowledgement: '))

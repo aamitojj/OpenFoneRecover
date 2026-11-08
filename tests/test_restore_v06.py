@@ -132,11 +132,11 @@ class RestoreTests(unittest.TestCase):
         with patch.object(r,'_run',side_effect=subprocess.TimeoutExpired(['ECID-PRIVATE'],1)),self.assertRaises(r.RestoreError) as cm:r.observe_target('0x11',self.backend)
         self.assertNotIn('ECID-PRIVATE',str(cm.exception))
     def test_version_contract_refuses_old_backend(self):
-        with patch.object(r,'tool',return_value='/mock'),patch.object(r,'file_hash',return_value='a'*64),patch.object(r,'_run',return_value=subprocess.CompletedProcess([],0,'idevicerestore 1.0.0','')),self.assertRaises(r.RestoreError):r.probe_backend()
+        with patch.object(r,'tool',return_value='/mock'),patch.object(r,'file_hash',return_value='a'*64),patch.object(r,'_run',return_value=subprocess.CompletedProcess([],0,'idevicerestore 1.0.0','')),self.assertRaises(r.RestoreError):r.probe_backend(verify_profile=lambda:None)
     def test_capability_probe_only_safe_version_help(self):
         responses=[subprocess.CompletedProcess([],0,self.backend.version,''),subprocess.CompletedProcess([],0,'\n'.join(flag+' VALUE' for flag in r.REQUIRED),'')]
         with patch.object(r,'tool',side_effect=[self.backend.path,self.backend.query_path]),patch.object(r,'file_hash',return_value='a'*64),patch.object(r,'_run',side_effect=responses) as runner:
-            self.assertEqual(r.probe_backend(),self.backend)
+            self.assertEqual(r.probe_backend(verify_profile=lambda:None),self.backend)
         self.assertEqual([c.args[0][1:] for c in runner.call_args_list],[['--version'],['--help']])
     def test_sanitized_output_no_private_values(self):
         private='ECID: 0x123456789abcdef0 serial SECRET /home/name/path'

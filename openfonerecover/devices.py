@@ -6,6 +6,7 @@ from pathlib import Path
 import plistlib
 import re
 import shutil
+from .runtime import optional_tool
 import subprocess
 import sys
 from xml.parsers.expat import ExpatError
@@ -40,7 +41,7 @@ def _text(value, limit=160):
 
 
 def native_discover(cancel=None) -> dict:
-    binary = shutil.which("idevice_id")
+    binary = optional_tool("idevice_id")
     if binary is None:
         return {"status": "missing_dependency", "devices": [],
                 "detail": "Optional libimobiledevice idevice_id not installed/on PATH"}
@@ -52,7 +53,7 @@ def native_discover(cancel=None) -> dict:
         ids = list(dict.fromkeys(line.strip() for line in result.stdout.splitlines() if line.strip()))
         if len(ids) > 32 or any(not UDID.fullmatch(i) for i in ids):
             raise ValueError("Malformed/oversized device identifier list")
-        info_binary = shutil.which("ideviceinfo")
+        info_binary = optional_tool("ideviceinfo")
         devices = []
         for udid in ids:
             if cancel and cancel.is_set():

@@ -43,7 +43,7 @@ class GuiTests(unittest.TestCase):
         self.assertIsNone(self.window._worker,'worker did not finish')
 
     def test_tabs_no_demo_devices(self):
-        self.assertEqual(self.window.tabs.count(),6)
+        self.assertEqual(self.window.tabs.count(),7)
         self.assertEqual(self.window.device_model.rowCount(),0)
 
     def test_background_load_search_select_export(self):

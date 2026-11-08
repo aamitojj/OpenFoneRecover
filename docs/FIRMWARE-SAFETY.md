@@ -64,3 +64,6 @@ IO/hash/preparation/rechecks run off the GUI thread; widgets updated only on mai
 thread. Edits can invalidate in-flight work. Close requests cancel and wait for
 worker completion before widget destruction. Multi-gigabyte byte counts use Python
 integer signals and scaled Qt progress, avoiding signed-32-bit bar overflow.
+
+## v0.7
+Downgrade is explicit ERASE intent, not unsigned downgrade. Runtime typed consent binds version context. Apple signing/SEP/baseband final checks remain pending. Secure native TLS profile required; see OPERATIONS-v0.7.md.

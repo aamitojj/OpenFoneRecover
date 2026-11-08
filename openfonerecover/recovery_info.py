@@ -2,6 +2,7 @@
 from __future__ import annotations
 import re
 import shutil
+from .runtime import optional_tool
 import subprocess
 from .devices import _run
 
@@ -44,7 +45,7 @@ def parse_query(text: str) -> dict:
 
 
 def query_recovery(cancel=None) -> dict:
-    binary = shutil.which('irecovery')
+    binary = optional_tool('irecovery')
     if binary is None:
         return {'status': 'missing_dependency', 'observation': None,
                 'detail': 'Optional trusted libirecovery irecovery is not installed/on PATH',

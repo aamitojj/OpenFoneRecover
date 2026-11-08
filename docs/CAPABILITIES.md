@@ -15,3 +15,6 @@
 
 See RESTORE-v0.6.md for exact process, native prerequisites, primary sources and
 safety limits; VALIDATION-v0.6.md for mocked vs actual Windows evidence.
+
+## v0.7 supersedes historical active-operation entries
+Activation status and normal Apple retry adapter implemented; secure reviewed native stack required. Explicit downgrade ERASE uses real targeted backend with runtime confirmation and Apple authorization pending. Keep update disabled. Jailbreak is documentation-only checker, never executor. Carrier lock remains UNKNOWN except owner official Settings/carrier check. Native bundling requires actual CI runtime evidence; see WINDOWS-v0.7.md.

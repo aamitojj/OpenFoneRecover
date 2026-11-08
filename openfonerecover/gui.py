@@ -165,6 +165,8 @@ class MainWindow(QMainWindow):
         self.firmware_view = FirmwareView(self)
         self.tabs.addTab(self.firmware_view, "Device Recovery")
         self._capabilities_tab()
+        from .services_gui import ServicesView
+        self.services_view=ServicesView(self);self.tabs.addTab(self.services_view,"Activation & compatibility")
         from .no_backup_gui import NoBackupView
         self.no_backup_view = NoBackupView(self)
         self.tabs.insertTab(0, self.no_backup_view, "No Backup Recovery")
@@ -299,7 +301,7 @@ class MainWindow(QMainWindow):
                           "Uses Qt / PySide6 / Shiboken 6.10.3, Copyright The Qt Company Ltd. and contributors, under LGPLv3.\n" +
                           "Shared libraries are replaceable; modification and reverse engineering for debugging such modifications are permitted.\n" +
                           "See THIRD_PARTY_NOTICES.md, LICENSES and SOURCE-ACCESS.md in the Windows bundle for licenses, source and rebuilding instructions.\n" +
-                          "No physical iPhone was tested. Windows-native CI evidence and installer status are recorded in GitHub Actions; see docs/WINDOWS-v0.5.md.")
+                          "No physical iPhone was tested. Windows-native CI evidence and installer status are recorded in GitHub Actions; see docs/WINDOWS-v0.7.md.")
         l.addWidget(text)
         self.tabs.addTab(page, "Capabilities & ownership recovery")
 
@@ -307,11 +309,12 @@ class MainWindow(QMainWindow):
         self.no_backup_view.setEnabled(not value)
         self.no_backup_view.scan.setEnabled(not value)
         self.firmware_view.busy(value)
+        self.services_view.busy(value)
         self.refresh_button.setEnabled(not value)
         self.recovery_button.setEnabled(not value)
         self.choose_button.setEnabled(not value)
         self.export_button.setEnabled(not value and self.backup is not None)
-        self.cancel_button.setEnabled(value and self._kind != "erase execution")
+        self.cancel_button.setEnabled(value and self._kind not in ("erase execution","activation retry"))
         self.progress.setVisible(value)
         if value:
             self.progress.setRange(0, 0)
@@ -320,7 +323,7 @@ class MainWindow(QMainWindow):
         if self._worker is not None:
             return False
         if kind in ("device refresh", "recovery-mode query", "no-backup scan"):
-            self.firmware_view.set_devices([])  # discard stale observed targets/plans before refresh
+            self.firmware_view.set_devices([]);self.services_view.set_devices([])  # discard stale observed targets/plans before refresh
         self._kind = kind
         self.status.setText(f"Working: {kind}…")
         self._busy(True)
@@ -373,7 +376,9 @@ class MainWindow(QMainWindow):
 
     @Slot(object)
     def _receive(self, result):
-        if self._kind == "erase preparation":
+        if self._kind.startswith("activation "):
+            self.services_view.receive(self._kind,result)
+        elif self._kind == "erase preparation":
             self.firmware_view.receive_backend(result)
         elif self._kind == "erase execution":
             self.firmware_view.receive_execution(result)
@@ -385,6 +390,7 @@ class MainWindow(QMainWindow):
             self.firmware_view.receive_recheck(result)
         elif self._kind == "device refresh":
             self.firmware_view.set_devices(result["devices"])
+            self.services_view.set_devices(result["devices"])
             self.device_model.replace(result["devices"])
             self.device_table.resizeColumnsToContents()
             self.device_detail.setPlainText(result["detail"])
@@ -406,6 +412,7 @@ class MainWindow(QMainWindow):
 
     @Slot(str)
     def _failed(self, message):
+        if self._kind.startswith("activation "):self.services_view.invalidate()
         if self._kind.startswith(("firmware","erase")):
             self.firmware_view.invalidate()
         self.status.setText("Operation did not complete: " + message)
@@ -423,7 +430,7 @@ class MainWindow(QMainWindow):
     @Slot(object, object)
     def _progress(self, done, total):
         if isinstance(done,str):
-            self.status.setText(done);self.firmware_view.output.appendPlainText(done);return
+            self.status.setText(done);(self.services_view.output if self._kind.startswith("activation ") else self.firmware_view.output).appendPlainText(done);return
         # Qt progress bars use signed 32-bit ints; IPSWs may be many gigabytes.
         scale = 10000 if total > 2147483647 else total
         value = min(scale, done * scale // total) if total else 0
@@ -443,8 +450,8 @@ class MainWindow(QMainWindow):
     @Slot()
     def cancel_operation(self):
         if self._worker:
-            if self._kind == "erase execution":
-                self.status.setText("Erase transaction active/revalidating: no automatic cancel or kill. Keep power/USB connected and wait.");return
+            if self._kind in ("erase execution","activation retry"):
+                self.status.setText("Device operation active/revalidating: no automatic cancel or kill. Keep power/USB connected and wait.");return
             self._worker.cancel.set()
             self.cancel_button.setEnabled(False)
             self.status.setText("Cancellation requested; waiting safely for the worker. Partial export output may remain.")

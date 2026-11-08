@@ -55,3 +55,6 @@ LGPL-2.1. See docs/RESEARCH.md for revisions and caveats. No code from them is c
 NSIS is a build-time tool; no NSIS installer was compiled on this host. Any downstream
 compiled installer must retain the applicable NSIS stub/tool notices as required.
 Review exact third-party terms before commercial redistribution. This is not legal advice.
+
+## v0.7 optional native distribution
+Source-reviewed official libimobiledevice stack, GPL/LGPL programs/libraries in separate native-tools directory only when CI bundling succeeds. Per-project licence texts and matching native-corresponding-source.zip must accompany binaries. Exact pins/patches/build recipe: packaging/native and docs/OPERATIONS-v0.7.md. No jailbreak or proprietary Apple driver code included.

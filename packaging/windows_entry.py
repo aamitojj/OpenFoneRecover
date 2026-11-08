@@ -12,14 +12,20 @@ def main():
         from openfonerecover.firmware import inspect_ipsw,prepare_recovery
         import tempfile
         app=QApplication([]);window=MainWindow(auto_refresh=False);window.show();app.processEvents()
-        assert window.tabs.count()==6 and window.device_model.rowCount()==0
+        assert window.tabs.count()==7 and window.device_model.rowCount()==0
         assert not window.firmware_view.execute_button.isEnabled()
         from openfonerecover.restore import sanitized_event,REQUIRED
         assert '--variant' in REQUIRED and 'SECRET' not in sanitized_event('ECID SECRET')
         with tempfile.TemporaryDirectory() as folder:
             report=inspect_ipsw(create_firmware_fixture(Path(folder)/'synthetic.ipsw'))
             assert prepare_recovery(report).execution=='BLOCKED'
-        report={'version':__version__,'platform':sys.platform,'gui_constructed_rendered':True,'tabs':6,'synthetic_preflight':True,'device_operations':False,'physical_device_tested':False,'experimental_erase_controls_constructed':True,'native_restore_backend_bundled':False}
+        from openfonerecover.activation import native_directory,probe_activation
+        bundled=(native_directory()/'PROVENANCE.json').is_file()
+        if bundled:
+            native=probe_activation()
+            from openfonerecover.restore import probe_backend
+            restore=probe_backend() # safe --version/--help only, NEVER device lookup
+        report={'version':__version__,'platform':sys.platform,'gui_constructed_rendered':True,'tabs':7,'synthetic_preflight':True,'device_operations':False,'physical_device_tested':False,'experimental_erase_controls_constructed':True,'native_restore_backend_bundled':bundled,'activation_controls_constructed':hasattr(window,'services_view'),'device_query_performed':False}
         window.close();app.processEvents()
         Path(sys.argv[2]).write_text(json.dumps(report,indent=2));return 0
     from openfonerecover.gui import run

@@ -72,3 +72,6 @@ sections below are historical. See docs/VALIDATION-v0.5.md for exact evidence.
   guidance. Legacy v0.2 binary builder disabled for v0.3 to prevent mislabelled builds.
 - No compiler/network-proxy retry, new binary payload, proprietary download, account
   action, security-setting change, device operation, repository or publication.
+
+## 0.7.0 experimental
+Added normal activation diagnostic/retry transaction, explicit signed downgrade ERASE, documentary host/build-bounded jailbreak checker, carrier uncertainty and fixed CLI examples. Reviewed TLS-secure native build recipe. No physical operations tested.
