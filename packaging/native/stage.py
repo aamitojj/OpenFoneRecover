@@ -8,7 +8,7 @@ def run(args):return subprocess.check_output(args,text=True,encoding='utf-8',err
 def posix(p):return run(['cygpath','-u',str(p)]).strip()
 # Resolve only from our built prefix and official MSYS2 MINGW64. Never arbitrary PATH DLLs.
 system=Path(run(['cygpath','-w','/ucrt64/bin']).strip());pending=[]
-for name in ('ideviceinfo','idevice_id','irecovery','idevicerestore','ideviceactivation'):
+for name in ('ideviceinfo','idevice_id','irecovery','idevicerestore','ideviceactivation','ideviceenterrecovery'):
  p=prefix/'bin'/f'{name}.exe'
  if not p.is_file():raise RuntimeError('Expected native executable absent: '+str(p))
  shutil.copy2(p,stage/p.name);pending.append(stage/p.name)
@@ -63,7 +63,7 @@ for package in sorted(packages):
  package_records.append({'package':package,'version':version,'source_url':url,'source_sha256':sha(path),'metadata':record})
 # Commands below conclusively return before device lookup. No state/activate/restore command.
 versions={}
-for name,flag in (('ideviceinfo','--version'),('idevice_id','--version'),('irecovery','--version'),('idevicerestore','--version'),('ideviceactivation','--version')):
+for name,flag in (('ideviceinfo','--version'),('idevice_id','--version'),('irecovery','--version'),('idevicerestore','--version'),('ideviceactivation','--version'),('ideviceenterrecovery','--version')):
  versions[name]=run([str(stage/(name+'.exe')),flag]).strip()
  helptext=run([str(stage/'idevicerestore.exe'),'--help'])
  if name=='idevicerestore' and not all(x in helptext for x in ('--variant','--logfile','--no-input')):raise RuntimeError('Modern restore capability missing')
@@ -75,7 +75,7 @@ for repo,relative in [('libideviceactivation','src/activation.c'),('libideviceac
  target=modified/repo/relative;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(work/(repo+'-'+pins[repo])/relative,target)
 provenance={'security_profile':'ofr-tls-apple-2','pins':json.load(open('packaging/native/pins.json')),'versions':versions,'msys2_dll_packages':package_records,'files':{p.name:sha(p) for p in stage.iterdir() if p.is_file()},'device_operations_tested':False}
 (stage/'PROVENANCE.json').write_text(json.dumps(provenance,indent=2))
-(stage/'SOURCE-ACCESS.txt').write_text('Native tools: separate programs, GPLv3/LGPL; dynamically replaceable DLLs. Exact source tarballs, patched source and build recipe: native-corresponding-source.zip beside installer at https://github.com/aamitojj/OpenFoneRecover/releases/tag/v0.7.0 . No Apple driver bundled. Do not distribute binaries without equivalent access to this matching source archive. No jailbreak code included.\n')
+(stage/'SOURCE-ACCESS.txt').write_text('Native tools: separate programs, GPLv3/LGPL; dynamically replaceable DLLs. Exact source tarballs, patched source and build recipe: native-corresponding-source.zip beside installer at https://github.com/aamitojj/OpenFoneRecover/releases/tag/v0.8.0 . No Apple driver bundled. Do not distribute binaries without equivalent access to this matching source archive. No jailbreak code included.\n')
 with zipfile.ZipFile(out/'native-corresponding-source.zip','w',zipfile.ZIP_DEFLATED) as archive:
  for p in sources.rglob('*'):
   if p.is_file():archive.write(p,p.relative_to(sources))
