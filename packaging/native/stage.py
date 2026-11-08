@@ -44,8 +44,10 @@ for package in sorted(packages):
  if not match or not basematch:raise RuntimeError('Package metadata malformed')
  version=match[1]
  # Source package basename drops architecture-specific prefix; GCC runtime belongs to gcc.
- pkgbase=package.replace('mingw-w64-ucrt-x86_64-','mingw-w64-')
- if pkgbase.endswith('-gcc-libs'):pkgbase='mingw-w64-gcc'
+ database=Path(run(['cygpath','-w','/var/lib/pacman/local']).strip())/f'{package}-{version}'/'desc'
+ desc=database.read_text();base_record=re.search(r'%BASE%\n([^\n]+)',desc)
+ if not base_record:raise RuntimeError('No exact source pkgbase in installed package database: '+package)
+ pkgbase=base_record[1].strip()
  url=f'https://repo.msys2.org/mingw/sources/{pkgbase}-{version}.src.tar.zst'
  path=sources/f'{pkgbase}-{version}.src.tar.zst'
  if not path.exists():
@@ -54,7 +56,7 @@ for package in sorted(packages):
     download_total+=len(chunk)
     if download_total>350*1024*1024:raise RuntimeError('Bounded native source budget exceeded; do not distribute incomplete bundle')
     stream.write(chunk)
- licencedir=system.parent/'share/licenses'/package
+ licencedir=system.parent/'share/licenses'/package.removeprefix('mingw-w64-ucrt-x86_64-')
  if licencedir.exists():shutil.copytree(licencedir,licenses/package)
  package_records.append({'package':package,'version':version,'source_url':url,'source_sha256':sha(path),'metadata':record})
 # Commands below conclusively return before device lookup. No state/activate/restore command.
@@ -64,7 +66,11 @@ for name,flag in (('ideviceinfo','--version'),('idevice_id','--version'),('ireco
  helptext=run([str(stage/'idevicerestore.exe'),'--help'])
  if name=='idevicerestore' and not all(x in helptext for x in ('--variant','--logfile','--no-input')):raise RuntimeError('Modern restore capability missing')
 assert 'ofr-tls-apple-2' in versions['ideviceactivation']
-shutil.copytree('packaging/native',sources/'ofr-build-recipe');shutil.copytree(work/('libideviceactivation-'+json.load(open('packaging/native/pins.json'))['libideviceactivation']),sources/'patched-libideviceactivation',ignore=shutil.ignore_patterns('.libs','.deps','*.o','*.lo','*.la','config.log','autom4te.cache','Makefile'))
+shutil.copytree('packaging/native',sources/'ofr-build-recipe')
+modified=sources/'modified-source';modified.mkdir()
+pins=json.load(open('packaging/native/pins.json'))
+for repo,relative in [('libideviceactivation','src/activation.c'),('libideviceactivation','tools/ideviceactivation.c'),('libtatsu','src/tss.c')]:
+ target=modified/repo/relative;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(work/(repo+'-'+pins[repo])/relative,target)
 provenance={'security_profile':'ofr-tls-apple-2','pins':json.load(open('packaging/native/pins.json')),'versions':versions,'msys2_dll_packages':package_records,'files':{p.name:sha(p) for p in stage.iterdir() if p.is_file()},'device_operations_tested':False}
 (stage/'PROVENANCE.json').write_text(json.dumps(provenance,indent=2))
 (stage/'SOURCE-ACCESS.txt').write_text('Native tools: separate programs, GPLv3/LGPL; dynamically replaceable DLLs. Exact source tarballs, patched source and build recipe: native-corresponding-source.zip beside installer at https://github.com/aamitojj/OpenFoneRecover/releases/tag/v0.7.0 . No Apple driver bundled. Do not distribute binaries without equivalent access to this matching source archive. No jailbreak code included.\n')

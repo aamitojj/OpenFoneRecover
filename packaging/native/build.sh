@@ -18,6 +18,15 @@ while read -r repo sha; do
   curl --fail --location --proto '=https' --max-time 90 --max-filesize 33554432 "https://codeload.github.com/libimobiledevice/$repo/tar.gz/$sha" -o "$WORK/sources/$repo-$sha.tar.gz"
   tar -xzf "$WORK/sources/$repo-$sha.tar.gz" -C "$WORK"
   cd "$WORK/$repo-$sha"
+  # Official git-version-gen fallback reads NEWS; source archives require this file.
+  python - "$sha" <<'VERSION'
+from pathlib import Path
+import re,sys
+text=Path('NEWS').read_text()
+match=re.search(r'Version\s+([0-9]+(?:\.[0-9]+)+)',text)
+if not match:raise SystemExit('Pinned NEWS has no version; cannot invent PACKAGE_VERSION')
+Path('.tarball-version').write_text(match[1]+'-git-'+sys.argv[1][:8]+'-ofr\n')
+VERSION
   if [ "$repo" = libideviceactivation ]; then
     python "$ROOT/packaging/native/secure_activation_patch.py" "$PWD"
   fi
