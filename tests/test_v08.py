@@ -160,7 +160,7 @@ class WizardClickTests(unittest.TestCase):
   view=self.window.firmware_view;self.window.tabs.setCurrentWidget(view)
   report={'normal_usb':{'status':'no_devices','devices':[]},'recovery_query':{'status':'not_accessible','observation':None}}
   with patch('openfonerecover.firmware_gui.scan_no_backup',return_value=report):self.click(view.detect_button);self.idle()
-  self.assertIn('Connection needs attention',view.summary.text());self.assertIn('data-capable',view.summary.text());self.assertFalse(view.execute_button.isEnabled())
+  self.assertIn('No verified Recovery identity',view.summary.text());self.assertIn('Apple Devices',view.summary.text());self.assertFalse(view.execute_button.isEnabled())
  def test_recovery_target_is_selected_not_hidden_manual_default(self):
   view=self.window.firmware_view;view.add_recovery({'product_type':'iPhone99,1','hardware_model':'syntheticap','chip_id':'0x8000','board_id':'0x2','ecid':'0x11','mode':'recovery'})
   self.assertEqual(view.target.currentIndex(),1);self.assertEqual(view.target.currentData().source,'observed-libirecovery')
@@ -175,8 +175,8 @@ class WizardClickTests(unittest.TestCase):
  def test_bad_typed_consent_no_runner(self):
   from openfonerecover.firmware_fixture import create_firmware_fixture
   view=self.window.firmware_view;path=create_firmware_fixture(Path(self.temp.name)/'SYNTHETIC.ipsw');plan=prepare_recovery(inspect_ipsw(path),DeviceIdentity('SyntheticPhone99,1','syntheticap',0x1234,2,source='observed-libirecovery',identifier='0x11',identifier_kind='ECID'),'erase');session=r.EraseSession(plan,Mock(),'recovery',time.monotonic());view.plan=plan;view.erase_session=session
-  with patch('openfonerecover.firmware_gui.QInputDialog.getMultiLineText',return_value=('yes',True)),patch('openfonerecover.firmware_gui.execute_erase') as runner:view.confirm_erase();runner.assert_not_called()
-  self.assertTrue(self.errors)
+  with patch.object(view,'ask_erase',return_value=False),patch('openfonerecover.firmware_gui.execute_erase') as runner:view.confirm_erase();runner.assert_not_called()
+  self.assertFalse(self.errors)
 
  def test_compatibility_card_is_not_activation_controls(self):
   self.click(self.window.no_backup_view.cards['Compatibility']);self.assertTrue(self.window.services_view.check_button.isVisible());self.assertFalse(self.window.services_view.status_button.isVisible())

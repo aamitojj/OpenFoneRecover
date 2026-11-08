@@ -44,26 +44,41 @@ def parse_query(text: str) -> dict:
             'notice': 'Recovery/DFU mode does not reveal passcode, Activation Lock, carrier or MDM state'}
 
 
+def _failure(status, code, category, detail):
+    return {'status':status,'observation':None,'returncode':code,
+            'category':category,'detail':detail,'device_changes_performed':False}
+
 def query_recovery(cancel=None) -> dict:
     binary = optional_tool('irecovery')
     if binary is None:
-        return {'status': 'missing_dependency', 'observation': None,
-                'detail': 'Optional trusted libirecovery irecovery is not installed/on PATH',
-                'device_changes_performed': False}
+        return _failure('missing_dependency',None,'TOOL_MISSING',
+            'Recovery query: bundled irecovery unavailable or source tool missing. Reinstall the matching complete app; damaged bundles do not use PATH fallback.')
     if cancel and cancel.is_set():
-        return {'status': 'cancelled', 'observation': None, 'detail': 'Query not started', 'device_changes_performed': False}
+        return _failure('cancelled',None,'CANCELLED','Recovery query not started')
     try:
         result = _run([binary, '-q'], timeout=12)
         if result.returncode:
-            message = (result.stderr or result.stdout).strip()
-            # Connection failure cannot distinguish no hardware from driver/access/conflict.
-            status = 'not_accessible' if any(word in message.lower() for word in ('connect', 'device', 'access', 'usb')) else 'error'
-            return {'status': status, 'observation': None,
-                    'detail': 'Read-only query failed; device absence, driver, permissions or USB ownership may be involved. No lock diagnosis inferred.',
-                    'device_changes_performed': False}
-        return {'status': 'ok', 'observation': parse_query(result.stdout),
-                'detail': 'Query only; no mode switch, reboot, upload, shell, pairing, erase or restore',
-                'device_changes_performed': False}
-    except (OSError, subprocess.TimeoutExpired, ValueError, UnicodeError) as exc:
-        return {'status': 'error', 'observation': None, 'detail': type(exc).__name__ + ': ' + str(exc)[:400],
-                'device_changes_performed': False}
+            message = (result.stderr or result.stdout).lower()
+            unsigned=result.returncode & 0xffffffff
+            if unsigned in (0xc0000135,0xc000007b,0xc0000142):
+                return _failure('error',result.returncode,'NATIVE_RUNTIME_LOAD_FAILED','Recovery native runtime/DLL could not load (Windows status '+hex(unsigned)+'). Reinstall the matching complete bundle; do not replace USB drivers.')
+            if 'access denied' in message or 'permission' in message:
+                category='USB_ACCESS_FAILED';detail='Recovery USB interface access was denied; exact driver/ownership cause unknown.'
+            elif any(word in message for word in ('connect','device','usb')):
+                category='RECOVERY_INTERFACE_UNAVAILABLE';detail='Recovery interface could not be opened. Windows USB visibility is separate from compatible Apple Recovery SetupAPI access.'
+            else:category='BACKEND_FAILED';detail='Recovery backend returned a failure; raw output withheld to protect identifiers.'
+            return _failure('not_accessible' if category!='BACKEND_FAILED' else 'error',result.returncode,category,detail+' No lock diagnosis or restore performed.')
+        try:observation=parse_query(result.stdout)
+        except ValueError:
+            return _failure('error',0,'QUERY_PARSE_FAILED','Recovery query returned unrecognized/malformed metadata; no identity guessed. Raw fields withheld.')
+        return {'status':'ok','observation':observation,'returncode':0,'category':'RECOVERY_OBSERVED',
+                'detail':'Read-only Recovery/DFU observation; no reboot, pairing, erase or restore',
+                'device_changes_performed':False}
+    except subprocess.TimeoutExpired:
+        return _failure('error',None,'QUERY_TIMEOUT','Recovery read-only query exceeded 12 seconds; no device absence or lock diagnosis inferred.')
+    except UnicodeError:
+        return _failure('error',None,'QUERY_ENCODING_FAILED','Recovery query output encoding was not recognized; raw identifiers withheld.')
+    except OSError as exc:
+        return _failure('error',None,'NATIVE_LAUNCH_FAILED','Recovery tool could not launch (OS error '+str(getattr(exc,'winerror',None) or exc.errno or 'unknown')+'); verify complete app/native runtime.')
+    except ValueError:
+        return _failure('error',None,'QUERY_OUTPUT_LIMIT','Recovery query exceeded supported output bounds.')

@@ -183,6 +183,12 @@ def consent_for(session,typed_text):
     if typed_text!=confirmation_text(session):raise RestoreError('Exact separate erase acknowledgement did not match; no operation authorized')
     return Consent(session.session_id,binding(session),time.monotonic())
 
+def gui_consent_for(session,prepared_binding,accepted=False):
+    if accepted is not True or session.consumed or binding(session)!=prepared_binding:
+        raise RestoreError('GUI erase confirmation missing or preparation changed; check device and firmware again')
+    require_fresh(session.created,session.created)
+    return Consent(session.session_id,prepared_binding,time.monotonic())
+
 def prepare_erase(plan,cancel=None,*,probe=None,observer=None):
     checked=_eligible(plan)
     if cancel and cancel.is_set():raise RestoreError('Cancelled before execution preparation')

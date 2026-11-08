@@ -6,7 +6,7 @@ from .no_backup import scan_no_backup
 
 class NoBackupView(QWidget):
     def __init__(self,host):
-        super().__init__(host);self.host=host
+        super().__init__(host);self.host=host;self._scan_details=''
         layout=QVBoxLayout(self)
         hero=QLabel('What would you like to do?');hero.setObjectName('hero');layout.addWidget(hero)
         subtitle=QLabel('Simple steps. Real device information. No backup required for detection or firmware checks.');subtitle.setWordWrap(True);layout.addWidget(subtitle)
@@ -35,21 +35,19 @@ class NoBackupView(QWidget):
         self.guidance()
     def start_scan(self):return self.host._start('no-backup scan',lambda cancel,progress:scan_no_backup(cancel))
     def receive(self,result):
-        normal=result['normal_usb'];recovery=result['recovery_query'];rows=normal.get('devices',[])
-        self.summary.setText('Device check: '+normal['status']+' • '+str(len(rows))+' interface/identity rows (not a phone count)\nRecovery query: '+recovery['status']+' • lock/trust/data access UNKNOWN')
-        self.details.setPlainText(result['notice']+'\n\n'+normal.get('detail','')+'\n\n'+'\n\n'.join(device_summary(r) for r in rows))
-        observation=recovery.get('observation')
-        if observation:self.details.appendPlainText('\nSeparate recovery observation: '+observation['mode']+' / '+(observation.get('product_type') or 'model unknown')+'\nNot associated with normal USB rows; identifiers not displayed here.')
-        self.host.device_model.replace(rows);self.host.firmware_view.set_devices(rows);self.host.services_view.set_devices(rows)
-        if observation:self.host.firmware_view.add_recovery(observation)
-        if not rows and not observation:
+        from .no_backup import scan_summary,scan_details
+        normal=result['normal_usb'];recovery=result['recovery_query']
+        self.summary.setText(scan_summary(result));self._scan_details=scan_details(result)
+        verified_normal=any(row.get('backend')=='libimobiledevice' and row.get('product_type') for row in normal.get('devices',[]))
+        if not verified_normal and not recovery.get('observation'):
             from .connection_help import connection_help
-            help=connection_help(normal.get('status',''),normal.get('pnp',{}).get('status',''),recovery.get('status',''));self.summary.setText(help['summary']+' ('+normal.get('status','unknown')+')');self.details.setPlainText('\n\n'.join(help['steps'])+'\n\n'+'\n'.join(help['sources']));self.details.show()
-        self.host.status.setText('Read-only scan completed — no backup, pairing, mode switch, erase or repair performed')
+            help=connection_help(normal.get('status',''),normal.get('pnp',{}).get('status',''),recovery.get('status',''))
+            self._scan_details+='\n\n'+'\n'.join(help['steps']);self.details.show()
+        self.guidance()
     def guidance(self,*args):
         priority='preserve-data' if self.preference.currentData()=='keep' else 'restore-usability'
         plan=build_plan(self.symptom.currentData(),backup='no',priority=priority)
-        self.details.setPlainText('NO BACKUP • preference only • ownership not assumed\nData preference: '+self.preference.currentText()+' — NOT execution consent\n'+format_plan(plan))
+        self.details.setPlainText((self._scan_details+'\n\n' if self._scan_details else '')+'NO BACKUP • preference only • ownership not assumed\nData preference: '+self.preference.currentText()+' — NOT execution consent\n'+format_plan(plan))
     def open_firmware(self):
         view=self.host.firmware_view
         if self.preference.currentData()=='erase':view.preference.setCurrentIndex(view.preference.findData('erase'))
