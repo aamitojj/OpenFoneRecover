@@ -33,3 +33,14 @@ the Windows OS LDAP library (https://learn.microsoft.com/en-us/windows/win32/api
 The exact OS-DLL allowlist now includes wldap32.dll only; unknown non-OS DLLs
 still fail. This does not yet prove the final native artifact/help/runtime/source
 closure: those gates must complete in the subsequent source build.
+
+Final native source build SUCCEEDED:
+https://github.com/aamitojj/OpenFoneRecover/actions/runs/42444935608
+Native build recipe commit cffca28eb0f72ce08b8222c067acb3e8511c9b78.
+The bundled installer workflow must consume that immutable same-repository
+artifact. Frozen and installed no-device smokes rehash every native tool/DLL,
+accept the strict activation/restore help/version contracts and independently
+execute --version for all five tools, recording actual observations/profile in
+JSON. These checks do NOT activate/restore/query a phone. Matching complete
+native-corresponding-source.zip is mandatory as a release asset. Release
+validation JSON records the final application build/installer outcome.

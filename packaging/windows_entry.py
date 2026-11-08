@@ -21,11 +21,17 @@ def main():
             assert prepare_recovery(report).execution=='BLOCKED'
         from openfonerecover.activation import native_directory,probe_activation
         bundled=(native_directory()/'PROVENANCE.json').is_file()
+        versions={}
         if bundled:
             native=probe_activation()
-            from openfonerecover.restore import probe_backend
+            from openfonerecover.restore import probe_backend,read_tool
             restore=probe_backend() # safe --version/--help only, NEVER device lookup
-        report={'version':__version__,'platform':sys.platform,'gui_constructed_rendered':True,'tabs':7,'synthetic_preflight':True,'device_operations':False,'physical_device_tested':False,'experimental_erase_controls_constructed':True,'native_restore_backend_bundled':bundled,'activation_controls_constructed':hasattr(window,'services_view'),'device_query_performed':False}
+            expected=json.loads((native_directory()/'PROVENANCE.json').read_text())['versions']
+            for name in ('ideviceinfo','idevice_id','irecovery','idevicerestore','ideviceactivation'):
+                result=read_tool([str(native_directory()/(name+'.exe')),'--version'],8)
+                if result.returncode or result.stdout.strip()!=expected[name]:raise RuntimeError('Installed native version probe mismatch: '+name)
+                versions[name]=result.stdout.strip()
+        report={'version':__version__,'platform':sys.platform,'gui_constructed_rendered':True,'tabs':7,'synthetic_preflight':True,'device_operations':False,'physical_device_tested':False,'experimental_erase_controls_constructed':True,'native_restore_backend_bundled':bundled,'activation_controls_constructed':hasattr(window,'services_view'),'device_query_performed':False,'native_version_observations':versions,'native_security_profile':'ofr-tls-apple-2' if bundled else None,'native_tools_hashes_verified':len(native.files) if bundled else 0}
         window.close();app.processEvents()
         Path(sys.argv[2]).write_text(json.dumps(report,indent=2));return 0
     from openfonerecover.gui import run
