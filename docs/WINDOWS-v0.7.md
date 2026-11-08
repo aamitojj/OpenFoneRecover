@@ -25,3 +25,11 @@ Native run42443786977 successfully built/installed libplist, glue and libusbmuxd
 then libimobiledevice configure required libtatsu>=1.0.3 earlier in the graph.
 The followup changes source build order only (libtatsu before libimobiledevice),
 not application execution code or a bypass of configure prerequisites.
+
+Native run42444153620 compiled and installed ALL eight pinned upstream projects
+(including patched libtatsu/activation and idevicerestore). Distribution staging
+then failed closed on WLDAP32.dll, not compilation. Microsoft documents this as
+the Windows OS LDAP library (https://learn.microsoft.com/en-us/windows/win32/api/winldap/nf-winldap-ldap_init).
+The exact OS-DLL allowlist now includes wldap32.dll only; unknown non-OS DLLs
+still fail. This does not yet prove the final native artifact/help/runtime/source
+closure: those gates must complete in the subsequent source build.

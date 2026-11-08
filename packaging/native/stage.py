@@ -26,7 +26,9 @@ while pending:
   source=next((x for x in candidates if x.is_file()),None)
   if source is None:
    # Explicit Windows OS DLLs, not a permissive "missing DLL is probably system" fallback.
-   if dll.lower().startswith(('api-ms-win-','ext-ms-win-')) or dll.lower() in {'kernel32.dll','advapi32.dll','bcrypt.dll','crypt32.dll','gdi32.dll','iphlpapi.dll','msvcrt.dll','ntdll.dll','ole32.dll','oleaut32.dll','rpcrt4.dll','secur32.dll','setupapi.dll','shell32.dll','shlwapi.dll','user32.dll','userenv.dll','version.dll','winmm.dll','ws2_32.dll','normaliz.dll','dnsapi.dll','ucrtbase.dll','cfgmgr32.dll','comdlg32.dll'}:continue
+   # Wldap32 is the documented Windows LDAP OS library imported by official curl:
+   # https://learn.microsoft.com/en-us/windows/win32/api/winldap/nf-winldap-ldap_init
+   if dll.lower().startswith(('api-ms-win-','ext-ms-win-')) or dll.lower() in {'kernel32.dll','advapi32.dll','bcrypt.dll','crypt32.dll','gdi32.dll','iphlpapi.dll','msvcrt.dll','ntdll.dll','ole32.dll','oleaut32.dll','rpcrt4.dll','secur32.dll','setupapi.dll','shell32.dll','shlwapi.dll','user32.dll','userenv.dll','version.dll','winmm.dll','ws2_32.dll','normaliz.dll','dnsapi.dll','ucrtbase.dll','cfgmgr32.dll','comdlg32.dll','wldap32.dll'}:continue
    raise RuntimeError('Unresolved non-OS DLL: '+dll)
   shutil.copy2(source,target);pending.append(target)
   if source.parent==system:packages.add(run(['pacman','-Qqo',posix(source)]).strip())
