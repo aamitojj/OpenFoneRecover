@@ -123,7 +123,7 @@ class RuntimeAuditTests(unittest.TestCase):
   with tempfile.TemporaryDirectory(prefix='app path with spaces ') as directory:
    root=Path(directory);(root/'native-tools').mkdir();tool=root/'native-tools/idevice_id.exe';tool.write_bytes(b'fixture');(root/'native-tools/PROVENANCE.json').write_text('{}')
    with patch.object(runtime.sys,'frozen',True,create=True),patch.object(runtime.sys,'executable',str(root/'OpenFoneRecover.exe')),patch.object(runtime.sys,'platform','win32'),patch.object(runtime.shutil,'which') as which:
-    self.assertEqual(runtime.optional_tool('idevice_id'),str(tool));self.assertIsNone(runtime.optional_tool('missing'));which.assert_not_called()
+    self.assertEqual(Path(runtime.optional_tool('idevice_id')).resolve(),tool.resolve());self.assertIn(' ',runtime.optional_tool('idevice_id'));self.assertIsNone(runtime.optional_tool('missing'));which.assert_not_called()
  def test_actionable_no_device_not_lock_diagnosis(self):
   help=connection_help('error','no_devices','not_accessible');text=json.dumps(help)
   for token in ['data-capable','Apple Devices','Trust','Service','Recovery','not an Activation Lock']:self.assertIn(token,text)
