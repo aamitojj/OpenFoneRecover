@@ -1,0 +1,28 @@
+name: Pinned native Windows stack
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            base-devel git make libtool autoconf automake-wrapper pkgconf
+            mingw-w64-x86_64-gcc mingw-w64-x86_64-python
+            mingw-w64-x86_64-libzip mingw-w64-x86_64-curl
+            mingw-w64-x86_64-openssl mingw-w64-x86_64-libxml2
+            mingw-w64-x86_64-libusb mingw-w64-x86_64-readline
+      - name: Build pinned sources and complete redistribution closure
+        shell: msys2 {0}
+        run: bash packaging/native/build.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: OpenFoneRecover-native-reviewed
+          path: native-out/
+          if-no-files-found: error
