@@ -15,3 +15,13 @@ Native build: https://github.com/aamitojj/OpenFoneRecover/actions/workflows/nati
 App build: https://github.com/aamitojj/OpenFoneRecover/actions/workflows/windows.yml
 See release notes for actual run URLs and hashes. Do not infer physical-iPhone
 restore or activation success from Windows mock/GUI/install tests.
+
+Verified app run: https://github.com/aamitojj/OpenFoneRecover/actions/runs/42443934133
+App source commit 7d626084380c61fd45517e83c843573e7319f4cb.
+Linux CPython3.13.5/Qt6.10.3: 246 tests pass, zero skips; independently extracted
+source ZIP also 246 pass. Windows outcome and exact installer hash are recorded
+in release validation JSON. The initial installer is NOT native-bundled.
+Native run42443786977 successfully built/installed libplist, glue and libusbmuxd,
+then libimobiledevice configure required libtatsu>=1.0.3 earlier in the graph.
+The followup changes source build order only (libtatsu before libimobiledevice),
+not application execution code or a bypass of configure prerequisites.
