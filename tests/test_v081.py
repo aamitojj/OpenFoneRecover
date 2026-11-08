@@ -174,7 +174,7 @@ class HomeSignalTests(unittest.TestCase):
   old=self.w.plan_text.toPlainText();self.w.plan_condition.setCurrentIndex(1);self.w.plan_button.click();self.app.processEvents();self.assertNotEqual(old,self.w.plan_text.toPlainText())
  def test_cancelled_confirmation_never_starts_worker(self):
   f=rf.RestoreTests();f.setUp();self.addCleanup(f.doCleanups);s=f.session();v=self.w.firmware_view;v.plan=s.plan;v.erase_session=s
-  with patch('openfonerecover.firmware_gui.QInputDialog.getMultiLineText',return_value=('',False)),patch.object(self.w,'_start') as start:self.assertFalse(v.confirm_erase())
+  with patch.object(v,'ask_erase',return_value=False),patch.object(self.w,'_start') as start:self.assertFalse(v.confirm_erase())
   start.assert_not_called();self.assertFalse(s.consumed)
 
 class CliDeliveryTests(unittest.TestCase):

@@ -31,3 +31,10 @@ def device_summary(row):
         'USB/driver state: '+row.get('usb_status','unknown'),
         'Lock/trust/protected-data access: NOT inferred',row.get('detail','')]
     return '\n'.join(lines)
+
+
+MODEL_SOURCE='https://github.com/libimobiledevice/libirecovery/blob/3301fe7d834a485b368cd7edf20f7535d6d598b4/src/libirecovery.c#L234'
+# Factual mapping checked against the pinned upstream registry; not identifier parsing.
+FRIENDLY_MODELS={'iPhone17,2':'iPhone 16 Pro Max'}
+def friendly_model(product):
+    return FRIENDLY_MODELS.get(product,('Apple device ['+product+']; friendly model unknown') if product else 'Apple device; model unknown')

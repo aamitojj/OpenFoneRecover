@@ -165,7 +165,7 @@ class RestoreTests(unittest.TestCase):
             view=window.firmware_view;self.assertFalse(view.execute_button.isEnabled())
             s=self.session();view.plan=s.plan;view.erase_session=s;view.busy(False)
             self.assertTrue(view.execute_button.isEnabled())
-            with patch('openfonerecover.firmware_gui.QInputDialog.getMultiLineText',return_value=('',False)),patch('openfonerecover.firmware_gui.execute_erase') as execute:
+            with patch.object(view,'ask_erase',return_value=False),patch('openfonerecover.firmware_gui.execute_erase') as execute:
                 self.assertFalse(view.confirm_erase());execute.assert_not_called()
             view.invalidate();self.assertIsNone(view.erase_session);self.assertFalse(view.execute_button.isEnabled())
         finally:window.close();app.processEvents()
@@ -186,7 +186,7 @@ class RestoreTests(unittest.TestCase):
             view=window.firmware_view;s=self.session();view.plan=s.plan;view.erase_session=s
             def execute(session,consent,cancel,event):
                 return r.execute_erase(session,consent,cancel,event,runner=self.runner,observer=self.observer,hasher=lambda p:'a'*64)
-            with patch('openfonerecover.firmware_gui.QInputDialog.getMultiLineText',return_value=(r.confirmation_text(s),True)),patch('openfonerecover.firmware_gui.execute_erase',side_effect=execute):
+            with patch.object(view,'ask_erase',return_value=True),patch('openfonerecover.firmware_gui.execute_erase',side_effect=execute):
                 self.assertTrue(view.confirm_erase());deadline=time.monotonic()+5
                 while window._worker is not None and time.monotonic()<deadline:app.processEvents();time.sleep(.005)
                 self.assertIsNone(window._worker);self.runner.assert_called_once();self.assertIn('BACKEND_COMPLETED',window.status.text())

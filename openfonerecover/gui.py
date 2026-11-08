@@ -10,6 +10,7 @@ from . import __version__
 from .backup import Backup, BackupError, check_cancel
 from .capabilities import CAPABILITIES
 from .devices import discover
+from .no_backup import scan_no_backup,scan_summary,scan_details,scan_rows
 from .planner import CONDITIONS, build_plan, format_plan
 from .recovery_info import query_recovery
 from .device_details import device_summary
@@ -286,7 +287,7 @@ class MainWindow(QMainWindow):
 
     @Slot()
     def refresh_recovery_info(self):
-        self._start("recovery-mode query", lambda cancel, progress: query_recovery(cancel))
+        self._start("recovery-mode query", lambda cancel, progress: scan_no_backup(cancel))
 
     def _capabilities_tab(self):
         page = QWidget()
@@ -325,8 +326,12 @@ class MainWindow(QMainWindow):
     def _start(self, kind, work):
         if self._worker is not None:
             return False
-        if kind in ("device refresh", "recovery-mode query", "no-backup scan"):
+        if kind in ("device refresh", "recovery-mode query", "no-backup scan", "firmware device check"):
             self.firmware_view.set_devices([]);self.services_view.set_devices([])  # discard stale observed targets/plans before refresh
+            self.device_model.replace([]);self.device_detail.clear()
+            self.no_backup_view._scan_details=''
+            self.no_backup_view.details.clear()
+            self.no_backup_view.summary.setText('Checking normal and Recovery interfaces; previous observations are no longer current.')
         self._kind = kind
         self.status.setText(f"Working: {kind}…")
         self._busy(True)
@@ -341,7 +346,7 @@ class MainWindow(QMainWindow):
 
     @Slot()
     def refresh_devices(self):
-        self._start("device refresh", lambda cancel, progress: discover(cancel))
+        self._start("device refresh", lambda cancel, progress: scan_no_backup(cancel))
 
     @Slot()
     def choose_backup(self):
@@ -379,32 +384,26 @@ class MainWindow(QMainWindow):
 
     @Slot(object)
     def _receive(self, result):
-        if self._kind.startswith("activation "):
-            self.services_view.receive(self._kind,result)
-        elif self._kind == "firmware device check":
+        if self._kind in ("device refresh","recovery-mode query","no-backup scan","firmware device check"):
+            if self._worker is not None and self._worker.cancel.is_set():
+                self.status.setText('Device scan cancelled; partial observations discarded.')
+                self.no_backup_view.summary.setText('Scan cancelled. No current device observations; refresh to check again.')
+                return
+            self.no_backup_view.receive(result)
             self.firmware_view.receive_devices(result)
+            self.services_view.set_devices(result['normal_usb'].get('devices',[]))
+            self.device_model.replace(scan_rows(result));self.device_table.resizeColumnsToContents()
+            self.device_detail.setPlainText(scan_details(result));self.status.setText(scan_summary(result))
+        elif self._kind.startswith("activation "):
+            self.services_view.receive(self._kind,result)
         elif self._kind == "erase preparation":
             self.firmware_view.receive_backend(result)
         elif self._kind == "erase execution":
             self.firmware_view.receive_execution(result)
-        elif self._kind == "no-backup scan":
-            self.no_backup_view.receive(result)
         elif self._kind == "firmware preflight":
             self.firmware_view.receive(result)
         elif self._kind == "firmware binding recheck":
             self.firmware_view.receive_recheck(result)
-        elif self._kind == "device refresh":
-            self.firmware_view.set_devices(result["devices"])
-            self.services_view.set_devices(result["devices"])
-            self.device_model.replace(result["devices"])
-            self.device_table.resizeColumnsToContents()
-            self.device_detail.setPlainText(result["detail"])
-            self.status.setText(f"Device refresh: {result['status']} — {len(result['devices'])} identity/interface rows (not a verified phone count)")
-        elif self._kind == "recovery-mode query":
-            if result.get("status") == "ok" and result.get("observation"):
-                self.firmware_view.add_recovery(result["observation"])
-            self.device_detail.setPlainText(json.dumps(result, ensure_ascii=True, indent=2))
-            self.status.setText(f"Recovery query: {result['status']} — lock status unknown; no device changes")
         elif self._kind == "backup inventory":
             self.backup, records = result
             self.inventory.replace(records)
@@ -417,6 +416,8 @@ class MainWindow(QMainWindow):
 
     @Slot(str)
     def _failed(self, message):
+        if self._kind in ("device refresh","recovery-mode query","no-backup scan","firmware device check"):
+            self.no_backup_view.summary.setText('Device scan did not complete. No current observations; refresh to check again.')
         if self._kind.startswith("activation "):self.services_view.invalidate()
         if self._kind.startswith(("firmware","erase")):
             self.firmware_view.invalidate()

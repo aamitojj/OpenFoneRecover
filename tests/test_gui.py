@@ -69,7 +69,7 @@ class GuiTests(unittest.TestCase):
 
     def test_refresh_and_details(self):
         response={'status':'no_devices','devices':[],'detail':'No devices from mocked backend'}
-        with patch('openfonerecover.gui.discover',return_value=response):
+        with patch('openfonerecover.gui.scan_no_backup',return_value={'normal_usb':response,'recovery_query':{'status':'not_accessible','observation':None}}):
             self.window.refresh_devices();self.wait_idle()
         self.assertEqual(self.window.device_model.rowCount(),0)
         self.assertIn('no_devices',self.window.status.text())
@@ -119,7 +119,7 @@ class PlannerGuiTests(unittest.TestCase):
 
     def test_recovery_query_display_no_lock_inference(self):
         response={'status':'not_accessible','observation':None,'detail':'No inference','device_changes_performed':False}
-        with patch('openfonerecover.gui.query_recovery',return_value=response):
+        with patch('openfonerecover.gui.scan_no_backup',return_value={'normal_usb':{'status':'no_devices','devices':[]},'recovery_query':response}):
             self.window.refresh_recovery_info();self.wait_idle()
         self.assertIn('lock status unknown',self.window.status.text())
         self.assertIn('not_accessible',self.window.device_detail.toPlainText())
