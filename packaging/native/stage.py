@@ -7,7 +7,7 @@ sha=lambda p:hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
 def run(args):return subprocess.check_output(args,text=True,encoding='utf-8',errors='strict',timeout=30)
 def posix(p):return run(['cygpath','-u',str(p)]).strip()
 # Resolve only from our built prefix and official MSYS2 MINGW64. Never arbitrary PATH DLLs.
-system=Path(run(['cygpath','-w','/mingw64/bin']).strip());pending=[]
+system=Path(run(['cygpath','-w','/ucrt64/bin']).strip());pending=[]
 for name in ('ideviceinfo','idevice_id','irecovery','idevicerestore','ideviceactivation'):
  p=prefix/'bin'/f'{name}.exe'
  if not p.is_file():raise RuntimeError('Expected native executable absent: '+str(p))
@@ -44,7 +44,7 @@ for package in sorted(packages):
  if not match or not basematch:raise RuntimeError('Package metadata malformed')
  version=match[1]
  # Source package basename drops architecture-specific prefix; GCC runtime belongs to gcc.
- pkgbase=package.replace('mingw-w64-x86_64-','mingw-w64-')
+ pkgbase=package.replace('mingw-w64-ucrt-x86_64-','mingw-w64-')
  if pkgbase.endswith('-gcc-libs'):pkgbase='mingw-w64-gcc'
  url=f'https://repo.msys2.org/mingw/sources/{pkgbase}-{version}.src.tar.zst'
  path=sources/f'{pkgbase}-{version}.src.tar.zst'
