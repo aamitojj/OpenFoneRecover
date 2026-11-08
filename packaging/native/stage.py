@@ -63,9 +63,9 @@ for name,flag in (('ideviceinfo','--version'),('idevice_id','--version'),('ireco
  versions[name]=run([str(stage/(name+'.exe')),flag]).strip()
  helptext=run([str(stage/'idevicerestore.exe'),'--help'])
  if name=='idevicerestore' and not all(x in helptext for x in ('--variant','--logfile','--no-input')):raise RuntimeError('Modern restore capability missing')
-assert 'ofr-tls-apple-1' in versions['ideviceactivation']
+assert 'ofr-tls-apple-2' in versions['ideviceactivation']
 shutil.copytree('packaging/native',sources/'ofr-build-recipe');shutil.copytree(work/('libideviceactivation-'+json.load(open('packaging/native/pins.json'))['libideviceactivation']),sources/'patched-libideviceactivation',ignore=shutil.ignore_patterns('.libs','.deps','*.o','*.lo','*.la','config.log','autom4te.cache','Makefile'))
-provenance={'security_profile':'ofr-tls-apple-1','pins':json.load(open('packaging/native/pins.json')),'versions':versions,'msys2_dll_packages':package_records,'files':{p.name:sha(p) for p in stage.iterdir() if p.is_file()},'device_operations_tested':False}
+provenance={'security_profile':'ofr-tls-apple-2','pins':json.load(open('packaging/native/pins.json')),'versions':versions,'msys2_dll_packages':package_records,'files':{p.name:sha(p) for p in stage.iterdir() if p.is_file()},'device_operations_tested':False}
 (stage/'PROVENANCE.json').write_text(json.dumps(provenance,indent=2))
 (stage/'SOURCE-ACCESS.txt').write_text('Native tools: separate programs, GPLv3/LGPL; dynamically replaceable DLLs. Exact source tarballs, patched source and build recipe: native-corresponding-source.zip beside installer at https://github.com/aamitojj/OpenFoneRecover/releases/tag/v0.7.0 . No Apple driver bundled. Do not distribute binaries without equivalent access to this matching source archive. No jailbreak code included.\n')
 with zipfile.ZipFile(out/'native-corresponding-source.zip','w',zipfile.ZIP_DEFLATED) as archive:
