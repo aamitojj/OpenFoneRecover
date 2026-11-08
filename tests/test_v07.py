@@ -99,7 +99,7 @@ class ActivationTests(unittest.TestCase):
     def test_activation_process_lifecycle_is_mocked(self):
         process=Mock();process.stdout=io.BytesIO(b'Server requires input for PASSWORD PRIVATE\n');process.wait.return_value=1
         with patch.object(a.subprocess,'Popen',return_value=process) as spawn:
-            result=a.activation_runner(['/mock','activate','--udid',UDID,'--batch'],lambda text:self.assertNotIn('PRIVATE',text))
+            result=a.activation_runner(['/mock','activate','--udid',UDID,'--batch'],lambda text:self.assertNotIn('PRIVATE',text),prelaunch=lambda:None)
         self.assertTrue(result['challenge']);self.assertFalse(spawn.call_args.kwargs['shell']);process.kill.assert_not_called();process.terminate.assert_not_called()
 
 class CompatibilityTests(unittest.TestCase):

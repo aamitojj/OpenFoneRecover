@@ -145,7 +145,7 @@ class RestoreTests(unittest.TestCase):
     def test_real_process_lifecycle_mocked_no_shell_timeout_kill(self):
         process=Mock();process.stdout=io.BytesIO(b'ECID SECRET\nprogress: 2 0.5\n');process.wait.side_effect=[KeyboardInterrupt(),0]
         with patch.object(r.subprocess,'Popen',return_value=process) as popen:
-            self.assertEqual(r.run_backend(['/mock/idevicerestore','--erase',str(self.path)],lambda text:None),0)
+            self.assertEqual(r.run_backend(['/mock/idevicerestore','--erase',str(self.path)],lambda text:None,prelaunch=lambda:None),0)
         args=popen.call_args.args[0];kw=popen.call_args.kwargs
         self.assertIn('--cache-path',args);self.assertFalse(kw['shell']);self.assertEqual(kw['stdin'],subprocess.DEVNULL)
         self.assertNotIn('timeout',kw);process.kill.assert_not_called();process.terminate.assert_not_called()

@@ -113,10 +113,10 @@ class NormalFlowTests(unittest.TestCase):
   with self.assertRaises(FirmwareError):self.run_session(cancel=event)
   self.entry.assert_not_called()
  def test_real_entry_runner_contract_mocked(self):
-  with patch.object(n.subprocess,'run',return_value=SimpleNamespace(returncode=0)) as runner:n.enter_runner(['/verified/entry','a'*40])
+  with patch.object(n.subprocess,'run',return_value=SimpleNamespace(returncode=0)) as runner:n.enter_runner(['/verified/entry','a'*40],prelaunch=lambda:None)
   self.assertFalse(runner.call_args.kwargs['shell']);self.assertEqual(runner.call_args.kwargs['stdin'],subprocess.DEVNULL)
  def test_entry_timeout_actionable_not_restore(self):
-  with patch.object(n.subprocess,'run',side_effect=subprocess.TimeoutExpired('withheld',25)),self.assertRaisesRegex(FirmwareError,'No restore started'):n.enter_runner(['/verified/entry','a'*40])
+  with patch.object(n.subprocess,'run',side_effect=subprocess.TimeoutExpired('withheld',25)),self.assertRaisesRegex(FirmwareError,'No restore started'):n.enter_runner(['/verified/entry','a'*40],prelaunch=lambda:None)
 class RuntimeAuditTests(unittest.TestCase):
  def test_frozen_bundle_path_outside_source_with_spaces(self):
   from openfonerecover import runtime

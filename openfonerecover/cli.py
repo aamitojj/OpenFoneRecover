@@ -95,7 +95,7 @@ def main(argv=None) -> int:
                 session=prepare_downgrade(plan,args.current_ios,'user-entered' if args.current_ios else 'unknown',probe=lambda:backend)
             else:session=prepare_erase(plan,probe=lambda:backend)
             if args.command.endswith('-prepare'):
-                data={'status':'PREPARED_NOT_EXECUTED','notice':'In-memory session only; restore-run must independently reprepare and confirm. Apple authorization UNKNOWN. Optional tools not bundled.','backend_version':backend.version,'backend_sha256':backend.sha256,'operation':session.intent,'current_version_context':dict(session.version_context),'plan':plan.summary()}
+                data={'status':'PREPARED_NOT_EXECUTED','notice':'Verified restore backend available for this preparation; restore-run must independently reprepare and confirm. Apple authorization UNKNOWN. Installed EXE is GUI-only; terminal commands use the Python package.', 'native_tools':{'verified_manifest_files':len(backend.native_files),'delivery':'verified adjacent native stack' if backend.native_files and backend.native_directory else 'external backend; no bundled manifest in this session','interface':'frozen GUI' if getattr(sys,'frozen',False) else 'Python package CLI'},'backend_version':backend.version,'backend_sha256':backend.sha256,'operation':session.intent,'current_version_context':dict(session.version_context),'plan':plan.summary()}
             else:
                 print('REAL ERASE: irreversible loss, possibly no backup. Activation Lock may remain. No repair guarantee. Do not unplug/force-close.\nSelected firmware: '+plan.firmware.path+'\nType EXACT acknowledgement:\n'+confirmation_text(session),file=sys.stderr)
                 consent=consent_for(session,input('Acknowledgement: '))

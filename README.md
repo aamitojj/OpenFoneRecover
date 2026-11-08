@@ -1,4 +1,4 @@
-# OpenFoneRecover v0.8 — simple Device Recovery
+# OpenFoneRecover v0.8.1 — simple Device Recovery
 
 Original Home feature cards: **Detect Device**, **Install / Downgrade Firmware**,
 **Activation**, **Backups**, **Compatibility**. No universal unlocking claims.
@@ -21,6 +21,17 @@ Older firmware must match exact hardware and be authorized by Apple at runtime.
 No unsigned/custom-firmware boot or account-lock removal. Native restore handles
 normal reboot protocol; exit0 does not prove the phone booted or activated.
 No physical phone/real IPSW was tested. Operation tests use injected mocks.
+
+## v0.8.1 audited bugfixes
+- Original five-minute consent/session ages are rechecked after slow checks and
+  immediately before each changing process starts. Normal-to-Recovery delegation
+  does not renew either age. Ages must remain strictly below 300 seconds.
+- Home advanced symptom/data-preference changes refresh guidance immediately.
+- CLI preparation reports verified native-stack context instead of incorrectly
+  claiming every tool is unbundled. Installed EXE remains GUI-only; terminal
+  commands require the Python package.
+No new restore/update/unlock features. Expiry never kills an already-started flash.
+See [v0.8.1 validation and limits](docs/WINDOWS-v0.8.1.md).
 
 ## What's fixed / what's unknown
 Recovery target selection, lost normal hardware fields, misleading always-BLOCKED

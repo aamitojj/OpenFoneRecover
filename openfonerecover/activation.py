@@ -8,7 +8,7 @@ import hashlib,json,os
 from pathlib import Path
 import plistlib,re,subprocess,sys,tempfile,time,uuid
 from threading import Lock
-from .restore import tool,file_hash,read_tool,RestoreError
+from .restore import tool,file_hash,read_tool,RestoreError,require_fresh
 
 ACTIVATION_SOURCE='https://github.com/libimobiledevice/libideviceactivation/blob/9ca1851a499854033bbaf5f1f7c9b13b93cc7c8e/tools/ideviceactivation.c'
 APPLE_HELP='https://support.apple.com/en-us/109326'
@@ -116,14 +116,15 @@ class ActivationConsent:
 def session_binding(session):return hashlib.sha256(repr((session.target.udid,session.target.public(),session.backend,session.identity)).encode()).hexdigest()
 def activation_phrase(session):return 'ACTIVATE '+session.target.product+' UDID '+session.target.udid+' I CONSENT TO SEND DEVICE ACTIVATION DATA TO APPLE'
 def activation_consent(session,text):
-    if session.consumed or time.monotonic()-session.created>300 or text!=activation_phrase(session):raise RestoreError('Missing, expired or nonmatching separate Apple-data consent')
+    if session.consumed or text!=activation_phrase(session):raise RestoreError('Missing, expired or nonmatching separate Apple-data consent')
+    require_fresh(session.created,session.created)
     return ActivationConsent(session.identity,session_binding(session),time.monotonic())
 def prepare_activation(udid,*,observer=None,probe=None):
     backend=(probe or probe_activation)();target=(observer or observe)(udid,backend.info_path)
     if target.state not in ('Unactivated',):raise RestoreError('Retry only for freshly observed Unactivated state; unknown/already-activated states require official setup diagnostics')
     return ActivationSession(target,backend)
 
-def activation_runner(argv,on_event):
+def activation_runner(argv,on_event,*,prelaunch):
     # Fixed normal activation only. No timeout-based process termination. Upstream
     # secure build bounds network requests; batch refuses credential challenges.
     # run_backend is a restore-specific cache wrapper; activation must NOT use it.
@@ -131,6 +132,7 @@ def activation_runner(argv,on_event):
         kwargs=dict(stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,shell=False,cwd=work)
         if os.name=='nt':kwargs['creationflags']=subprocess.CREATE_NO_WINDOW|subprocess.CREATE_NEW_PROCESS_GROUP
         else:kwargs['start_new_session']=True
+        prelaunch()
         process=subprocess.Popen(argv,**kwargs);buffer=b'';challenge=False;messages=set()
         while True:
             try:
@@ -157,14 +159,20 @@ def execute_activation(session,consent,*,runner=None,observer=None,hasher=None,o
     with session.lock:
         if session.consumed:raise RestoreError('Activation session already consumed')
         session.consumed=True
-    if consent is None or consent.identity!=session.identity or consent.binding!=session_binding(session) or time.monotonic()-consent.created>300 or time.monotonic()-session.created>300:raise RestoreError('Missing/stale activation target consent')
+    def guard():
+        if consent is None or consent.identity!=session.identity or consent.binding!=session_binding(session):raise RestoreError('Missing/stale activation target consent')
+        require_fresh(session.created,consent.created)
+    guard()
     hash_fn=hasher or file_hash
     for name,digest in session.backend.files:
         if hash_fn(Path(session.backend.directory)/name)!=digest:raise RestoreError('Activation tool/DLL changed; consent invalidated')
+        guard()
     observe_fn=observer or observe
-    fresh=observe_fn(session.target.udid,session.backend.info_path)
+    fresh=observe_fn(session.target.udid,session.backend.info_path);guard()
     if fresh!=session.target:raise RestoreError('Activation target/firmware/state changed; prepare and confirm again')
-    result=(runner or activation_runner)([session.backend.path,'activate','--udid',fresh.udid,'--batch'],on_event or (lambda text:None))
+    argv=[session.backend.path,'activate','--udid',fresh.udid,'--batch'];event=on_event or (lambda text:None)
+    guard()
+    result=runner(argv,event) if runner is not None else activation_runner(argv,event,prelaunch=guard)
     try:after=observe_fn(fresh.udid,session.backend.info_path);readback=after.public() if (after.udid,after.product,after.hardware,after.version,after.build)==(fresh.udid,fresh.product,fresh.hardware,fresh.version,fresh.build) else {'state':'UNKNOWN','error':'Readback identity mismatch'}
     except (ValueError,OSError,RuntimeError):readback={'state':'UNKNOWN','error':'Readback unavailable'}
     state=readback.get('state','UNKNOWN')

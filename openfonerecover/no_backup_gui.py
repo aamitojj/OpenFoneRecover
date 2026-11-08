@@ -30,6 +30,8 @@ class NoBackupView(QWidget):
         self.details=QPlainTextEdit();self.details.setReadOnly(True);layout.addWidget(self.details,1)
         self.details.hide();self.guidance_controls.hide();guide.hide();firmware.hide()
         advanced=QPushButton('Connection / condition details');advanced.clicked.connect(lambda:(self.details.setVisible(not self.details.isVisible()),self.guidance_controls.setVisible(self.details.isVisible())));layout.addWidget(advanced)
+        self.symptom.currentIndexChanged.connect(self.guidance)
+        self.preference.currentIndexChanged.connect(self.guidance)
         self.guidance()
     def start_scan(self):return self.host._start('no-backup scan',lambda cancel,progress:scan_no_backup(cancel))
     def receive(self,result):
@@ -44,10 +46,10 @@ class NoBackupView(QWidget):
             from .connection_help import connection_help
             help=connection_help(normal.get('status',''),normal.get('pnp',{}).get('status',''),recovery.get('status',''));self.summary.setText(help['summary']+' ('+normal.get('status','unknown')+')');self.details.setPlainText('\n\n'.join(help['steps'])+'\n\n'+'\n'.join(help['sources']));self.details.show()
         self.host.status.setText('Read-only scan completed — no backup, pairing, mode switch, erase or repair performed')
-    def guidance(self):
+    def guidance(self,*args):
         priority='preserve-data' if self.preference.currentData()=='keep' else 'restore-usability'
         plan=build_plan(self.symptom.currentData(),backup='no',priority=priority)
-        self.details.setPlainText('NO BACKUP • preference only • ownership not assumed\n'+format_plan(plan))
+        self.details.setPlainText('NO BACKUP • preference only • ownership not assumed\nData preference: '+self.preference.currentText()+' — NOT execution consent\n'+format_plan(plan))
     def open_firmware(self):
         view=self.host.firmware_view
         if self.preference.currentData()=='erase':view.preference.setCurrentIndex(view.preference.findData('erase'))

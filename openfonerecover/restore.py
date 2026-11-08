@@ -24,6 +24,19 @@ from .recovery_info import parse_query
 from .firmware import (DeviceIdentity,FirmwareError,prepare_recovery,validate_prepared, _stamp)
 
 UPSTREAM = 'ae8cfb4aa919000b283a0fe7db96b1a321a010d3'
+CONSENT_SECONDS = 300
+
+def require_fresh(session_created, consent_created):
+    """Launch only while BOTH original monotonic ages are in [0, 300).
+
+    Call after slow checks and at the actual process boundary. Never use this
+    to stop a process that already started. Delegation must preserve both ages.
+    """
+    now = time.monotonic()
+    if not all(math.isfinite(value) and 0 <= now-value < CONSENT_SECONDS
+               for value in (session_created, consent_created)):
+        raise RestoreError("Authorization expired; prepare and confirm again; no further device-changing launch authorized")
+
 ERASE_VARIANT = 'Customer Erase Install (IPSW)'
 REQUIRED = ('--ecid','--erase','--variant','--no-input','--plain-progress','--logfile','--cache-path')
 
@@ -165,7 +178,8 @@ def confirmation_text(session):
         ' I ACCEPT IRREVERSIBLE DATA LOSS WITHOUT A BACKUP; ACTIVATION LOCK MAY REMAIN'+(' CURRENT VERSION CONTEXT '+repr(session.version_context) if session.intent=='downgrade-erase' else ''))
 
 def consent_for(session,typed_text):
-    if session.consumed or time.monotonic()-session.created>300:raise RestoreError('Session expired/consumed; prepare again')
+    if session.consumed:raise RestoreError('Session expired/consumed; prepare again')
+    require_fresh(session.created, session.created)
     if typed_text!=confirmation_text(session):raise RestoreError('Exact separate erase acknowledgement did not match; no operation authorized')
     return Consent(session.session_id,binding(session),time.monotonic())
 
@@ -190,7 +204,7 @@ def sanitized_event(text):
     if re.search(r'error|fail|unable',text,re.I):return 'Backend reports an error; raw details withheld to protect device identifiers'
     return 'Backend output received (raw text/identifiers withheld)'
 
-def run_backend(argv,on_event):
+def run_backend(argv,on_event,*,prelaunch):
     """REAL process path; no timeout/kill, no stdin prompt, no raw logs saved.
 
     Once spawned, keep draining/waiting even if Ctrl-C is pressed in the parent.
@@ -210,6 +224,7 @@ def run_backend(argv,on_event):
         else:kwargs['start_new_session']=True
         # Explicit cache location prevents extraction beside the input IPSW.
         command=argv[:-1]+['--cache-path',work,argv[-1]]
+        prelaunch()  # final guard AFTER temporary-directory/argv setup
         process=subprocess.Popen(command,**kwargs)
         buffer=b''
         while True:
@@ -236,18 +251,25 @@ def execute_erase(session,consent,cancel=None,on_event=None,*,runner=None,observ
         if session.consumed:raise RestoreError('Operation session already consumed; prepare again')
         session.consumed=True  # Any attempt consumes consent, including failed revalidation.
     if consent is None or consent.session_id!=session.session_id or consent.binding!=binding(session):raise RestoreError('Missing/stale/wrong-session consent')
-    if time.monotonic()-consent.created>300 or time.monotonic()-session.created>300:raise RestoreError('Consent expired; prepare/confirm again')
+    def guard():
+        if consent.session_id!=session.session_id or consent.binding!=binding(session):raise RestoreError('Changed consent/session binding')
+        require_fresh(session.created,consent.created)
+    guard()
     if session.intent not in ('erase-restore','downgrade-erase'):raise RestoreError('Unreviewed operation intent')
-    _eligible(session.plan)
-    emit('Revalidating full firmware metadata/hash; no device change yet')
-    validate_prepared(session.plan,cancel)
-    validate_payload_paths(session.plan.firmware)
+    _eligible(session.plan);guard()
+    emit('Revalidating full firmware metadata/hash; no device change yet');guard()
+    validate_prepared(session.plan,cancel);guard()
+    validate_payload_paths(session.plan.firmware);guard()
     hash_fn=hasher or file_hash
-    if hash_fn(session.backend.path)!=session.backend.sha256 or hash_fn(session.backend.query_path)!=session.backend.query_sha256:
-        raise RestoreError('Installed tools changed; discard consent and prepare again')
+    if hash_fn(session.backend.path)!=session.backend.sha256:raise RestoreError('Installed tools changed; discard consent and prepare again')
+    guard()
+    if hash_fn(session.backend.query_path)!=session.backend.query_sha256:raise RestoreError('Installed tools changed; discard consent and prepare again')
+    guard()
     for name,digest in session.backend.native_files:
         if hash_fn(Path(session.backend.native_directory)/name)!=digest:raise RestoreError('Native DLL/tool changed; consent invalidated')
+        guard()
     actual,mode=(observer or observe_target)(session.plan.target.identifier,session.backend)
+    guard()
     if _target_tuple(actual)!=_target_tuple(session.plan.target) or mode!=session.mode:raise RestoreError('Fresh target/mode differs; consent invalidated')
     if cancel and cancel.is_set():raise RestoreError('Cancelled before process launch')
     p=session.plan
@@ -262,7 +284,8 @@ def execute_erase(session,consent,cancel=None,on_event=None,*,runner=None,observ
         events.append(message)
         try:emit(message)
         except Exception:pass
-    code=(runner or run_backend)(argv,event)
+    guard()  # also covers slow UI callbacks immediately before a mock/custom runner
+    code=runner(argv,event) if runner is not None else run_backend(argv,event,prelaunch=guard)
     return {'status':'BACKEND_COMPLETED' if code==0 else 'BACKEND_FAILED','returncode':code,
         'operation':session.intent,'version_context':dict(session.version_context),'device_changes_attempted':True,'phone_usability':'NOT VERIFIED',
         'activation_lock':'MAY REMAIN','signing':'Handled by upstream normal Apple authorization, not independently verified by this app',

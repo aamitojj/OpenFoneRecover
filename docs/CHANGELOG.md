@@ -1,3 +1,11 @@
+# v0.8.1 — audited safety/UI/CLI fixes
+
+Original consent/session expiry rechecked after slow prelaunch checks and at actual
+spawn; normal-to-Recovery delegates original ages instead of renewing authorization.
+Home advanced guidance responds to symptom/preference signals. CLI verified backend
+context replaces unconditional unbundled notice. Unchanged secure native pins and
+source archive reused. No actual hardware validation or new operation capability.
+
 # v0.6.0 — experimental signed ERASE integration
 
 - Real optional idevicerestore process adapter; exact target/variant, fresh observation, full rehash and tool fingerprint.
